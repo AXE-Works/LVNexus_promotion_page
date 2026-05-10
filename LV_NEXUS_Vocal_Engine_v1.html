@@ -1,0 +1,4132 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LV NEXUS · Vocal Training Engine (VTE) v1</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+  :root {
+    --bg: #ffffff;
+    --text: #0f1115;
+    --muted: #5a5a5a;
+    --border: #e5e5e5;
+    --soft: #f7f7f8;
+    --accent: #2563eb;
+    --accent-soft: #eff4ff;
+    --vte: #0e6b7a;
+    --vte-soft: #e0f2f4;
+    --vte-deep: #052e34;
+    --pro: #7c2d8e;
+    --pro-soft: #f6ecf9;
+    --edu: #0f7a56;
+    --edu-soft: #e6f4ee;
+    --risk: #c1272d;
+    --risk-soft: #fdecec;
+    --ok: #1f8a4c;
+    --ok-soft: #e8f5ee;
+    --warn-soft: #fff7e6;
+    --warn: #a35900;
+    --gold: #b88a2a;
+    --gold-soft: #fbf3e1;
+    --code-bg: #0f1115;
+    --code-fg: #e6e9ef;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Pretendard",
+      "Apple SD Gothic Neo", "Noto Sans KR", Roboto, sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+  }
+
+  .page {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 48px 32px 120px;
+  }
+
+  /* ==================== Cover ==================== */
+  header.cover {
+    border-radius: 14px;
+    background:
+      radial-gradient(circle at 85% 15%, rgba(14,107,122,0.18), transparent 50%),
+      radial-gradient(circle at 15% 90%, rgba(37,99,235,0.10), transparent 50%),
+      linear-gradient(180deg, #0a1419 0%, #0e2027 100%);
+    color: #f1f5f7;
+    padding: 36px 36px 32px;
+    margin-bottom: 36px;
+    position: relative;
+    overflow: hidden;
+  }
+  header.cover::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.04) 0 2px, transparent 2px 6px);
+    opacity: 0.4;
+    pointer-events: none;
+  }
+  header.cover .eyebrow {
+    font-size: 11.5px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #7fc7d3;
+    margin-bottom: 12px;
+    font-weight: 600;
+  }
+  header.cover h1 {
+    font-size: 38px;
+    margin: 0 0 10px 0;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    color: #fff;
+  }
+  header.cover h1 .accent { color: #7fc7d3; }
+  header.cover p.sub {
+    margin: 0;
+    color: #c8d4d8;
+    font-size: 15px;
+    max-width: 880px;
+  }
+  header.cover .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 22px;
+  }
+  header.cover .meta span {
+    font-size: 11.5px;
+    padding: 5px 12px;
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 999px;
+    color: #c8d4d8;
+    background: rgba(255,255,255,0.04);
+  }
+
+  /* Waveform */
+  .waveform {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    height: 36px;
+    margin-top: 18px;
+    opacity: 0.85;
+  }
+  .waveform span {
+    display: block;
+    width: 3px;
+    background: linear-gradient(180deg, #7fc7d3, #2563eb);
+    border-radius: 2px;
+  }
+
+  /* ==================== Tabs ==================== */
+  .tabs {
+    display: flex;
+    gap: 2px;
+    margin: 8px 0 32px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .tabs button {
+    background: transparent;
+    border: none;
+    padding: 12px 16px;
+    cursor: pointer;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--muted);
+    border-bottom: 2px solid transparent;
+    font-family: inherit;
+  }
+  .tabs button.active { color: var(--vte); border-bottom-color: var(--vte); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ==================== Headings ==================== */
+  h2 {
+    font-size: 24px;
+    margin: 52px 0 14px;
+    padding-top: 8px;
+    border-top: 2px solid var(--text);
+    letter-spacing: -0.01em;
+  }
+  h2:first-of-type { margin-top: 0; }
+  h3 { font-size: 18px; margin: 36px 0 10px; letter-spacing: -0.01em; }
+  h4 { font-size: 15px; margin: 22px 0 8px; }
+  p { margin: 0 0 14px 0; }
+  ul, ol { margin: 0 0 14px 22px; padding: 0; }
+  li { margin-bottom: 4px; }
+
+  /* ==================== TOC ==================== */
+  nav.toc {
+    background: var(--soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin-bottom: 36px;
+  }
+  nav.toc h4 {
+    margin: 0 0 10px 0;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  nav.toc ol {
+    margin: 0; padding-left: 20px; columns: 2; gap: 24px;
+  }
+  nav.toc li { margin-bottom: 4px; break-inside: avoid; }
+  nav.toc a { color: var(--text); text-decoration: none; font-size: 13.5px; }
+  nav.toc a:hover { color: var(--vte); }
+
+  /* ==================== Callout ==================== */
+  .callout {
+    border-left: 3px solid var(--accent);
+    background: var(--accent-soft);
+    padding: 12px 16px;
+    border-radius: 0 6px 6px 0;
+    margin: 14px 0 18px;
+    font-size: 14px;
+  }
+  .callout.vte { border-left-color: var(--vte); background: var(--vte-soft); }
+  .callout.pro { border-left-color: var(--pro); background: var(--pro-soft); }
+  .callout.edu { border-left-color: var(--edu); background: var(--edu-soft); }
+  .callout.risk { border-left-color: var(--risk); background: var(--risk-soft); }
+  .callout.ok { border-left-color: var(--ok); background: var(--ok-soft); }
+  .callout.gold { border-left-color: var(--gold); background: var(--gold-soft); }
+  .callout strong { font-weight: 700; }
+  .callout .tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-right: 8px;
+  }
+
+  /* ==================== KV ==================== */
+  .kv {
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    gap: 6px 18px;
+    padding: 14px 18px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--soft);
+    margin: 14px 0;
+    font-size: 14px;
+  }
+  .kv dt { color: var(--muted); font-weight: 500; }
+  .kv dd { margin: 0; }
+
+  /* ==================== Tables ==================== */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    margin: 14px 0 22px;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  thead th {
+    background: var(--soft);
+    font-weight: 600;
+    border-bottom: 1px solid #c9c9c9;
+  }
+  tbody tr:hover { background: #fafafa; }
+  td.center, th.center { text-align: center; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  th.pro-col { background: var(--pro-soft); color: var(--pro); }
+  th.edu-col { background: var(--edu-soft); color: var(--edu); }
+  th.vte-col { background: var(--vte-soft); color: var(--vte); }
+
+  /* ==================== Pills ==================== */
+  .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .pill.vte { background: var(--vte-soft); color: var(--vte); }
+  .pill.pro { background: var(--pro-soft); color: var(--pro); }
+  .pill.edu { background: var(--edu-soft); color: var(--edu); }
+  .pill.risk { background: var(--risk-soft); color: var(--risk); }
+  .pill.ok { background: var(--ok-soft); color: var(--ok); }
+  .pill.warn { background: var(--warn-soft); color: var(--warn); }
+  .pill.gold { background: var(--gold-soft); color: var(--gold); }
+
+  /* ==================== Grid & Cards ==================== */
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; margin: 14px 0 22px; }
+  .grid.three { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  .grid.four { grid-template-columns: repeat(4, minmax(0,1fr)); }
+  .card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    background: var(--bg);
+  }
+  .card.vte { border-color: var(--vte); background: var(--vte-soft); }
+  .card.pro { border-color: var(--pro); background: var(--pro-soft); }
+  .card.edu { border-color: var(--edu); background: var(--edu-soft); }
+  .card h4 { margin-top: 0; display: flex; align-items: center; gap: 8px; font-size: 14px; }
+  .card .goal { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+  .card ul { margin: 6px 0 0 18px; padding: 0; font-size: 13.5px; }
+  .card li { margin-bottom: 4px; }
+
+  /* ==================== Dimension Cards (8D) ==================== */
+  .dimensions {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0,1fr));
+    gap: 12px;
+    margin: 18px 0 26px;
+  }
+  .dim {
+    border: 1.5px solid var(--vte);
+    border-radius: 12px;
+    padding: 14px 14px 12px;
+    background: linear-gradient(180deg, #fff, var(--vte-soft));
+    position: relative;
+    min-height: 168px;
+  }
+  .dim .id {
+    position: absolute;
+    top: -10px;
+    left: 14px;
+    background: var(--vte);
+    color: #fff;
+    padding: 2px 9px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+  .dim h5 {
+    margin: 6px 0 4px 0;
+    font-size: 16px;
+    color: var(--vte-deep);
+    letter-spacing: -0.01em;
+  }
+  .dim .ko { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .dim .what { font-size: 12.5px; color: var(--text); margin-bottom: 10px; line-height: 1.5; }
+  .dim .unit {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 3px;
+    background: rgba(14,107,122,0.12);
+    color: var(--vte-deep);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+  .dim .icon {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    font-size: 22px;
+    color: var(--vte);
+    opacity: 0.5;
+  }
+
+  /* ==================== Pipeline Step ==================== */
+  .pipeline {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+    margin: 18px 0 26px;
+  }
+  .step {
+    background: var(--bg);
+    border: 1px solid var(--vte);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    position: relative;
+  }
+  .step .n {
+    display: inline-block;
+    background: var(--vte);
+    color: #fff;
+    padding: 1px 7px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .step b { display: block; font-size: 13px; margin-bottom: 3px; color: var(--vte-deep); }
+
+  /* ==================== Pro/Edu split panels ==================== */
+  .split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 18px 0 22px;
+  }
+  .split > div {
+    border: 1.5px solid;
+    border-radius: 12px;
+    padding: 18px 20px;
+  }
+  .split .pro-side {
+    border-color: var(--pro);
+    background: linear-gradient(180deg, #fff, var(--pro-soft));
+  }
+  .split .edu-side {
+    border-color: var(--edu);
+    background: linear-gradient(180deg, #fff, var(--edu-soft));
+  }
+  .split h4 { margin-top: 0; font-size: 16px; }
+  .split .pro-side h4 { color: var(--pro); }
+  .split .edu-side h4 { color: var(--edu); }
+  .split .badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .split .pro-side .badge { background: var(--pro); color: #fff; }
+  .split .edu-side .badge { background: var(--edu); color: #fff; }
+
+  /* ==================== Code blocks ==================== */
+  .code {
+    background: var(--code-bg);
+    color: var(--code-fg);
+    border-radius: 8px;
+    padding: 16px 18px;
+    margin: 14px 0 22px;
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    line-height: 1.55;
+    overflow-x: auto;
+  }
+  .code .k { color: #7fc7d3; }
+  .code .s { color: #b6e3b6; }
+  .code .n { color: #f7c4a3; }
+  .code .c { color: #6b7585; font-style: italic; }
+  .code .b { color: #f4a3a3; }
+
+  /* ==================== Diagram ==================== */
+  .diagram {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    margin: 18px 0;
+    background: var(--bg);
+    overflow-x: auto;
+  }
+  .diagram .caption {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  /* ==================== Hard Gate matrix ==================== */
+  .gates {
+    display: grid;
+    grid-template-columns: 80px 1fr 100px 100px;
+    gap: 1px;
+    background: var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 14px 0 22px;
+    font-size: 13px;
+  }
+  .gates > div { background: var(--bg); padding: 10px 12px; }
+  .gates .gh { background: var(--soft); font-weight: 600; font-size: 12px; }
+  .gates .ok { color: var(--ok); font-weight: 700; text-align: center; }
+  .gates .no { color: var(--muted); text-align: center; }
+  .gates .partial { color: var(--warn); font-weight: 700; text-align: center; }
+
+  /* ==================== Risk severity bar ==================== */
+  .sev {
+    display: inline-block;
+    height: 8px;
+    border-radius: 4px;
+    vertical-align: middle;
+    margin-right: 8px;
+  }
+  .sev.high { width: 90px; background: linear-gradient(90deg, #ffd9d9, var(--risk)); }
+  .sev.mid { width: 60px; background: linear-gradient(90deg, #ffe6c4, var(--warn)); }
+  .sev.low { width: 30px; background: var(--ok-soft); border: 1px solid var(--ok); }
+
+  /* ==================== Stage timeline ==================== */
+  .stages {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin: 14px 0 22px;
+  }
+  .stage {
+    border-left: 4px solid var(--vte);
+    background: var(--soft);
+    border-radius: 0 8px 8px 0;
+    padding: 14px 18px;
+  }
+  .stage .label {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .stage .title {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--vte-deep);
+  }
+  .stage ul { margin: 0 0 0 16px; padding: 0; font-size: 12.5px; }
+  .stage li { margin-bottom: 3px; }
+
+  /* ==================== Level indicator ==================== */
+  .level {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    letter-spacing: 0.04em;
+  }
+  .level.l0 { background: #f0f0f0; color: #333; }
+  .level.l1 { background: #e6f0fd; color: var(--accent); }
+  .level.l2 { background: var(--warn-soft); color: var(--warn); }
+  .level.l3 { background: var(--risk-soft); color: var(--risk); }
+
+  /* ==================== Footer ==================== */
+  footer {
+    margin-top: 80px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .anchor { scroll-margin-top: 20px; }
+  .mono { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 12.5px; }
+  small.hint { color: var(--muted); font-size: 12px; display: block; margin-top: -8px; margin-bottom: 14px; }
+
+  /* ==================== Dimension Detail Solution ==================== */
+  .dim-detail {
+    border: 1.5px solid var(--vte);
+    border-radius: 12px;
+    margin: 26px 0;
+    background: #fff;
+    overflow: hidden;
+  }
+  .dim-detail .dim-header {
+    background: linear-gradient(90deg, var(--vte), #1a8a99);
+    color: #fff;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .dim-detail .dim-header .id-tag {
+    background: rgba(255,255,255,0.22);
+    padding: 4px 11px;
+    border-radius: 4px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+  .dim-detail .dim-header h3 {
+    margin: 0;
+    font-size: 17px;
+    color: #fff;
+    letter-spacing: -0.01em;
+    border: none;
+    padding: 0;
+  }
+  .dim-detail .dim-header .ko-name {
+    font-size: 12.5px;
+    opacity: 0.85;
+  }
+  .dim-detail .dim-header .role-tag {
+    margin-left: auto;
+    font-size: 10.5px;
+    background: rgba(255,255,255,0.14);
+    padding: 4px 12px;
+    border-radius: 999px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .dim-detail .dim-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+  .dim-detail .dim-block {
+    padding: 16px 20px;
+    border-top: 1px solid var(--border);
+  }
+  .dim-detail .dim-block:nth-child(2n+1) {
+    border-right: 1px solid var(--border);
+  }
+  .dim-detail .dim-block h4 {
+    margin: 0 0 10px 0;
+    font-size: 11.5px;
+    color: var(--vte);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+  .dim-detail .dim-block h4 .tag-mini {
+    display: inline-block;
+    font-size: 9.5px;
+    margin-right: 6px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    letter-spacing: 0.08em;
+    color: #fff;
+    vertical-align: 1px;
+  }
+  .dim-detail .dim-block h4 .tag-mini.t { background: var(--accent); }
+  .dim-detail .dim-block h4 .tag-mini.c { background: var(--gold); }
+  .dim-detail .dim-block ul {
+    margin: 0 0 0 18px; padding: 0;
+    font-size: 13px;
+  }
+  .dim-detail .dim-block li { margin-bottom: 4px; }
+  .dim-detail .metric-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .dim-detail .metric-row .m {
+    background: var(--vte-soft);
+    color: var(--vte-deep);
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 4px;
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    border: 1px solid rgba(14,107,122,0.15);
+  }
+  .dim-detail .viz-mock {
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 11px;
+    background: #0f1115;
+    color: #c8d4d8;
+    border-radius: 6px;
+    padding: 11px 14px;
+    margin-top: 10px;
+    white-space: pre;
+    line-height: 1.55;
+    overflow-x: auto;
+  }
+  .dim-detail .viz-mock .ref { color: #7fc7d3; }
+  .dim-detail .viz-mock .you { color: #f7c4a3; }
+  .dim-detail .viz-mock .ok { color: #b6e3b6; }
+  .dim-detail .viz-mock .warn { color: #f4a3a3; }
+  .dim-detail .viz-mock .dim { color: #6b7585; }
+  .dim-detail .loop-row {
+    background: var(--vte-soft);
+    padding: 14px 20px;
+    border-top: 1px solid var(--vte);
+    font-size: 12.5px;
+    color: var(--vte-deep);
+    display: grid;
+    grid-template-columns: 100px 1fr 100px 1fr;
+    gap: 8px 16px;
+    align-items: baseline;
+  }
+  .dim-detail .loop-row .lbl {
+    font-size: 10.5px;
+    color: var(--vte);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* ==================== Viz Philosophy cards ==================== */
+  .viz-principle {
+    border: 1px solid var(--vte);
+    border-radius: 10px;
+    padding: 14px 16px;
+    background: linear-gradient(180deg, #fff, var(--vte-soft));
+  }
+  .viz-principle h4 {
+    margin: 0 0 8px 0;
+    font-size: 14px;
+    color: var(--vte-deep);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .viz-principle h4 .who {
+    font-size: 10px;
+    background: var(--vte);
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 3px;
+    letter-spacing: 0.1em;
+  }
+  .viz-principle ul { margin: 0 0 0 18px; font-size: 13px; }
+
+  /* ==================== GUI Mock Components ==================== */
+  .gui {
+    background: linear-gradient(180deg, #fcfdfe, #f4f7fb);
+    border: 1px solid #d4dbe5;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-top: 12px;
+    font-size: 11.5px;
+    color: #2a3340;
+    box-shadow: 0 1px 3px rgba(15,17,21,0.04);
+  }
+  .gui-h {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #8a96a8;
+    font-weight: 700;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .gui-h .live-dot {
+    display: inline-block;
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #c1272d;
+    animation: gui-blink 1.5s ease-in-out infinite;
+  }
+  @keyframes gui-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+  .gui-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .gui-row:last-child { margin-bottom: 0; }
+  .gui-row .label {
+    font-size: 10.5px;
+    color: #6b7585;
+    min-width: 56px;
+    font-weight: 500;
+  }
+
+  .bar {
+    flex: 1;
+    height: 8px;
+    background: #e6ebf2;
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+  }
+  .bar .fill {
+    height: 100%;
+    background: linear-gradient(90deg, #0e6b7a, #1a8a99);
+    border-radius: 4px;
+  }
+  .bar .fill.ok { background: linear-gradient(90deg, #1f8a4c, #2bb872); }
+  .bar .fill.warn { background: linear-gradient(90deg, #f0c040, #d97706); }
+  .bar .fill.bad { background: linear-gradient(90deg, #c1272d, #8e1418); }
+  .bar-val {
+    font-size: 11px;
+    font-weight: 700;
+    color: #2a3340;
+    min-width: 44px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .bar-val.ok { color: #1f8a4c; }
+  .bar-val.warn { color: #c1272d; }
+
+  .signal { display: flex; gap: 8px; }
+  .signal .dot-3 {
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: #d4dbe5;
+  }
+  .signal .dot-3.on.ok { background: radial-gradient(circle at 30% 30%, #5fdb88, #1f8a4c); box-shadow: 0 0 8px rgba(31,138,76,0.5); }
+  .signal .dot-3.on.warn { background: radial-gradient(circle at 30% 30%, #ffd76e, #d97706); box-shadow: 0 0 8px rgba(217,119,6,0.5); }
+  .signal .dot-3.on.risk { background: radial-gradient(circle at 30% 30%, #ff7d7d, #c1272d); box-shadow: 0 0 8px rgba(193,39,45,0.6); }
+
+  .dot-row { display: flex; gap: 6px; flex: 1; }
+  .dot-row .d {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: #d4dbe5;
+  }
+  .dot-row .d.ok { background: #1f8a4c; }
+  .dot-row .d.warn { background: #c1272d; }
+  .dot-row .d.ref { background: #1a8a99; }
+  .dot-row .d.you { background: #f59e0b; }
+
+  .spark {
+    display: inline-flex; gap: 2px; align-items: flex-end;
+    height: 26px;
+    flex: 1;
+  }
+  .spark .s {
+    flex: 1;
+    background: linear-gradient(180deg, #1a8a99, #0e6b7a);
+    border-radius: 1.5px;
+    min-height: 3px;
+  }
+  .spark .s.warn { background: linear-gradient(180deg, #d97706, #c1272d); }
+  .spark .s.dim { background: #c4d0dc; }
+
+  .track-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .track-row .track-label {
+    font-size: 10px;
+    color: #6b7585;
+    min-width: 32px;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+  .track {
+    flex: 1;
+    height: 18px;
+    background: linear-gradient(90deg, #f0f4f8 0%, #e0e8f0 50%, #f0f4f8 100%);
+    border-radius: 4px;
+    position: relative;
+    border: 1px solid #d4dbe5;
+  }
+  .track .dot {
+    position: absolute;
+    top: 50%; transform: translate(-50%, -50%);
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #1a8a99;
+  }
+  .track.you .dot { background: #f59e0b; }
+  .track .dot.miss {
+    width: 11px; height: 11px;
+    background: transparent;
+    border: 1.5px dashed #c1272d;
+  }
+
+  .phrase-track {
+    flex: 1;
+    height: 22px;
+    background: linear-gradient(90deg, #e8f0f5 0%, #d4e3eb 30%, #e8f0f5 65%, #c8dee5 100%);
+    border-radius: 4px;
+    position: relative;
+    border: 1px solid #d4dbe5;
+  }
+  .phrase-track::before {
+    content: "▸";
+    position: absolute;
+    left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    color: rgba(14,107,122,0.35);
+    font-size: 14px;
+  }
+  .phrase-track .bm {
+    position: absolute;
+    top: -5px; bottom: -5px;
+    width: 2px;
+    transform: translateX(-50%);
+  }
+  .phrase-track .bm.rec { background: #0e6b7a; }
+  .phrase-track .bm.rec::after {
+    content: "↓";
+    position: absolute;
+    top: -14px;
+    left: -5px;
+    color: #0e6b7a;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .hyp-card {
+    background: #fff7e6;
+    border-left: 3px solid #d97706;
+    padding: 8px 11px;
+    border-radius: 0 5px 5px 0;
+    font-size: 11px;
+    margin-top: 10px;
+    color: #5a4810;
+    line-height: 1.5;
+  }
+  .hyp-card .title {
+    font-weight: 700;
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #8a5b00;
+    display: block;
+    margin-bottom: 3px;
+  }
+  .hyp-card.ok { background: #e8f5ee; border-left-color: #1f8a4c; color: #1a4d2f; }
+  .hyp-card.ok .title { color: #1f8a4c; }
+  .hyp-card.risk { background: #fdecec; border-left-color: #c1272d; color: #5a1414; }
+  .hyp-card.risk .title { color: #c1272d; }
+
+  .drill-rec {
+    display: flex; gap: 10px; align-items: center;
+    background: #e8eef9;
+    border: 1px solid #b8c6e0;
+    padding: 8px 11px;
+    border-radius: 6px;
+    margin-top: 10px;
+    font-size: 11px;
+  }
+  .drill-rec .icon {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: #2563eb;
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .drill-rec .text { flex: 1; color: #1a3066; font-weight: 600; }
+  .drill-rec .text .id {
+    display: inline-block;
+    margin-left: 6px;
+    font-size: 9.5px;
+    color: #5a6e9e;
+    font-family: ui-monospace, monospace;
+    font-weight: 500;
+  }
+
+  .mode-stack { display: grid; gap: 4px; margin-bottom: 4px; }
+  .mode-row { display: flex; align-items: center; gap: 8px; font-size: 10px; }
+  .mode-row .mode-label { color: #6b7585; min-width: 56px; font-weight: 500; }
+  .mode-bar {
+    flex: 1; height: 14px;
+    background: #f0f4f8;
+    border-radius: 3px;
+    position: relative;
+    border: 1px solid #e0e6ed;
+  }
+  .mode-bar .fill {
+    position: absolute;
+    top: 0; bottom: 0;
+    border-radius: 3px;
+  }
+  .mode-bar .fill.bre { background: linear-gradient(90deg, #94c5cc, #6ba9b3); }
+  .mode-bar .fill.neu { background: linear-gradient(90deg, #1f8a4c, #2bb872); }
+  .mode-bar .fill.pre { background: linear-gradient(90deg, #c1272d, #8e1418); }
+
+  .pianoroll {
+    position: relative;
+    height: 100px;
+    background: linear-gradient(180deg, #fff, #f4f7fb);
+    border: 1px solid #d4dbe5;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .pianoroll .pr-label {
+    position: absolute;
+    left: 6px;
+    color: #8a96a8;
+    font-weight: 600;
+    font-size: 9px;
+    transform: translateY(-50%);
+  }
+  .pianoroll .pr-row {
+    position: absolute;
+    left: 28px; right: 8px;
+    border-top: 1px dashed #d4dbe5;
+  }
+  .pianoroll .green-zone {
+    position: absolute;
+    background: rgba(31,138,76,0.10);
+    border-top: 1px dashed rgba(31,138,76,0.5);
+    border-bottom: 1px dashed rgba(31,138,76,0.5);
+  }
+  .pianoroll .note-ref {
+    position: absolute;
+    height: 5px;
+    background: linear-gradient(90deg, #1a8a99, #2db1c2);
+    border-radius: 2px;
+    transform: translateY(-50%);
+  }
+  .pianoroll .note-you {
+    position: absolute;
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: #fff;
+    border: 1.8px solid #f59e0b;
+    transform: translate(-50%, -50%);
+  }
+  .pianoroll .note-you.out {
+    border-color: #c1272d;
+    background: #ffe8e8;
+  }
+
+  .legend {
+    display: flex; gap: 12px; flex-wrap: wrap;
+    margin-top: 6px;
+    font-size: 10px;
+    color: #6b7585;
+  }
+  .legend .leg-item { display: inline-flex; align-items: center; }
+  .legend .leg-sw {
+    display: inline-block;
+    width: 10px; height: 10px;
+    border-radius: 2px;
+    margin-right: 5px;
+  }
+  .legend .leg-sw.ref { background: #1a8a99; }
+  .legend .leg-sw.you { background: #f59e0b; border-radius: 50%; }
+  .legend .leg-sw.zone { background: rgba(31,138,76,0.25); border: 1px dashed rgba(31,138,76,0.5); }
+
+  .kvp {
+    display: inline-flex;
+    gap: 4px;
+    font-size: 10.5px;
+    color: #6b7585;
+    padding: 3px 8px;
+    background: #f0f4f8;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+  .kvp b { color: #2a3340; font-variant-numeric: tabular-nums; }
+  .kvp.ok { background: #e8f5ee; color: #1a4d2f; }
+  .kvp.ok b { color: #1f8a4c; }
+  .kvp.warn { background: #fdecec; color: #5a1414; }
+  .kvp.warn b { color: #c1272d; }
+
+  .push-pull {
+    position: relative;
+    flex: 1;
+    height: 18px;
+    background: linear-gradient(90deg, #ffd6d6 0%, #fff 50%, #d6e9ff 100%);
+    border-radius: 9px;
+    border: 1px solid #d4dbe5;
+  }
+  .push-pull .needle {
+    position: absolute;
+    top: -3px; bottom: -3px;
+    width: 3px;
+    background: #0e6b7a;
+    border-radius: 1.5px;
+    transform: translateX(-50%);
+  }
+  .push-pull .pp-center {
+    position: absolute;
+    top: 0; bottom: 0;
+    left: 50%;
+    width: 1px;
+    background: rgba(0,0,0,0.2);
+  }
+  .push-pull .pp-label {
+    position: absolute;
+    top: 100%;
+    font-size: 9px;
+    color: #8a96a8;
+    margin-top: 2px;
+  }
+  .push-pull .pp-label.l { left: 4px; }
+  .push-pull .pp-label.r { right: 4px; }
+
+  .beat-grid {
+    display: grid;
+    grid-template-columns: 32px repeat(16, 1fr);
+    gap: 3px;
+    font-size: 9px;
+  }
+  .beat-grid .row-label {
+    color: #6b7585;
+    align-self: center;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+  .beat-grid .cell {
+    aspect-ratio: 1;
+    background: #e6ebf2;
+    border-radius: 2px;
+    min-width: 0;
+  }
+  .beat-grid .cell.beat { background: #c4d0dc; }
+  .beat-grid .cell.hit-ok { background: #2bb872; box-shadow: 0 0 3px rgba(31,138,76,0.4); }
+  .beat-grid .cell.hit-late { background: #d97706; }
+  .beat-grid .cell.hit-early { background: #4a90e2; }
+
+  .phon-mat {
+    display: grid;
+    grid-template-columns: 32px repeat(7, 1fr);
+    gap: 3px;
+    font-size: 9px;
+  }
+  .phon-mat .pm-label {
+    color: #6b7585;
+    align-self: center;
+    font-weight: 600;
+    text-align: center;
+  }
+  .phon-mat .cell {
+    aspect-ratio: 1.4;
+    border-radius: 3px;
+    font-size: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700;
+  }
+  .phon-mat .cell.lvl1 { background: #fed7d7; color: #8e1418; }
+  .phon-mat .cell.lvl2 { background: #fbe4ad; color: #8a5b00; }
+  .phon-mat .cell.lvl3 { background: #c8e8d4; color: #1a4d2f; }
+  .phon-mat .cell.lvl4 { background: #6bc28b; color: #fff; }
+  .phon-mat .cell.lvl5 { background: #1f8a4c; color: #fff; }
+
+  .lyrics-line {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    font-size: 13px; font-weight: 600;
+    padding: 9px 11px;
+    background: #fcfdfe;
+    border: 1px solid #e0e6ed;
+    border-radius: 4px;
+  }
+  .lyrics-line .ph {
+    padding: 2px 7px;
+    border-radius: 3px;
+  }
+  .lyrics-line .ph.ok { background: #c8e8d4; color: #1a4d2f; }
+  .lyrics-line .ph.warn { background: #fbe4ad; color: #8a5b00; }
+  .lyrics-line .ph.bad { background: #fed7d7; color: #8e1418; }
+
+  .match-bars { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  .match-bars .mb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 10px;
+  }
+  .match-bars .mb b { min-width: 44px; color: #6b7585; font-weight: 600; }
+  .match-bars .mb .mb-bar {
+    flex: 1;
+    height: 7px;
+    background: #e6ebf2;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .match-bars .mb .mb-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #0e6b7a, #1a8a99);
+    border-radius: 3px;
+  }
+
+  .star {
+    display: inline-block;
+    width: 14px; height: 14px;
+    text-align: center;
+    font-size: 13px;
+    color: #d4dbe5;
+    line-height: 14px;
+  }
+  .star.on { color: #f59e0b; }
+
+  .alerts { font-size: 10.5px; margin-top: 6px; }
+  .alerts .alert {
+    background: #fdecec;
+    color: #5a1414;
+    padding: 5px 9px;
+    border-radius: 4px;
+    margin-bottom: 4px;
+    display: flex; gap: 6px; align-items: center;
+  }
+  .alerts .alert .al-tri {
+    color: #c1272d;
+    font-weight: 700;
+  }
+
+  .body-split {
+    display: flex; gap: 14px; align-items: flex-start;
+  }
+  .body-split .figure-col { flex-shrink: 0; }
+  .body-split .meter-col { flex: 1; }
+
+  .vchart-section {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px dashed #d4dbe5;
+  }
+  .vchart-h {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 10px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .vchart-title {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #6b7585;
+    font-weight: 700;
+  }
+  .vchart-title .vc-target {
+    color: #0e6b7a;
+    font-family: ui-monospace, monospace;
+    background: rgba(14,107,122,0.10);
+    padding: 1px 5px;
+    border-radius: 3px;
+    letter-spacing: 0.02em;
+    font-size: 11px;
+  }
+  .lyrics-line .ph .ph-mark {
+    display: inline-block;
+    margin-left: 4px;
+    font-size: 9.5px;
+    opacity: 0.7;
+    font-weight: 500;
+  }
+
+  /* ==================== Research Foundations ==================== */
+  .research-intro {
+    background: linear-gradient(180deg, var(--vte-soft), #fff);
+    border: 1px solid var(--vte);
+    border-left: 4px solid var(--vte);
+    padding: 16px 20px;
+    border-radius: 4px 8px 8px 4px;
+    margin: 18px 0 24px;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+  .research-intro strong { color: var(--vte-deep); }
+
+  .research-matrix {
+    font-size: 12.5px;
+    margin-bottom: 24px;
+  }
+  .research-matrix th {
+    background: var(--vte-soft);
+    color: var(--vte-deep);
+    border-bottom: 1px solid var(--vte);
+  }
+  .research-matrix td { vertical-align: top; }
+  .research-matrix .dim-cell {
+    font-weight: 700;
+    color: var(--vte-deep);
+    white-space: nowrap;
+    width: 110px;
+  }
+  .research-matrix .ref-cell {
+    font-size: 11px;
+    color: var(--muted);
+    font-style: italic;
+    line-height: 1.55;
+  }
+  .research-matrix .metric-cell {
+    font-family: ui-monospace, monospace;
+    font-size: 11px;
+    color: var(--vte-deep);
+    line-height: 1.55;
+  }
+
+  .cents-scale-wrap { margin: 14px 0 18px; }
+  .cents-scale {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.5fr 1.5fr 1fr;
+    gap: 3px;
+  }
+  .cents-scale .zone {
+    padding: 11px 8px;
+    text-align: center;
+    border-radius: 5px;
+    position: relative;
+  }
+  .cents-scale .zone .range {
+    display: block;
+    font-family: ui-monospace, monospace;
+    font-size: 10.5px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    letter-spacing: 0.02em;
+  }
+  .cents-scale .zone .label {
+    display: block;
+    font-weight: 700;
+    font-size: 12px;
+    margin-bottom: 4px;
+  }
+  .cents-scale .zone .action {
+    display: block;
+    font-size: 10px;
+    opacity: 0.85;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+  .cents-scale .zone.ok { background: #c8e8d4; color: #1a4d2f; }
+  .cents-scale .zone.mild { background: #e3eccd; color: #4a5a1a; }
+  .cents-scale .zone.warn { background: #fbe4ad; color: #8a5b00; }
+  .cents-scale .zone.bad { background: #fed7d7; color: #8e1418; }
+  .cents-scale .zone.severe { background: #f4a3a3; color: #5a0a0a; }
+
+  .tension-tri {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin: 14px 0 12px;
+  }
+  .tension-card {
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    background: var(--bg);
+  }
+  .tension-card.hypo {
+    border-color: #4a90e2;
+    background: linear-gradient(180deg, #fff, #e8f1fb);
+  }
+  .tension-card.normal {
+    border-color: #1f8a4c;
+    background: linear-gradient(180deg, #fff, #e8f5ee);
+  }
+  .tension-card.hyper {
+    border-color: #c1272d;
+    background: linear-gradient(180deg, #fff, #fdecec);
+  }
+  .tension-card .ttitle {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    letter-spacing: -0.01em;
+  }
+  .tension-card.hypo .ttitle { color: #1a3066; }
+  .tension-card.normal .ttitle { color: #1a4d2f; }
+  .tension-card.hyper .ttitle { color: #5a1414; }
+  .tension-card .signs {
+    font-size: 11.5px;
+    color: var(--text);
+    margin-bottom: 8px;
+    line-height: 1.5;
+  }
+  .tension-card .rx {
+    font-size: 11px;
+    background: rgba(0,0,0,0.05);
+    padding: 6px 9px;
+    border-radius: 4px;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  .timing-spectrum {
+    position: relative;
+    height: 90px;
+    background: linear-gradient(90deg, rgba(74,144,226,0.08) 0%, #fff 50%, rgba(193,39,45,0.08) 100%);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin: 14px 0;
+  }
+  .timing-spectrum .ts-axis {
+    position: absolute;
+    left: 12px; right: 12px;
+    bottom: 18px;
+    height: 2px;
+    background: #5a5a5a;
+  }
+  .timing-spectrum .ts-tick {
+    position: absolute;
+    bottom: 4px;
+    font-size: 9.5px;
+    color: var(--muted);
+    font-family: monospace;
+    transform: translateX(-50%);
+  }
+  .timing-spectrum .ts-tick.zero {
+    font-weight: 700;
+    color: var(--vte);
+  }
+  .timing-spectrum .ts-zone {
+    position: absolute;
+    top: 10px;
+    height: 50px;
+    border-radius: 5px;
+    font-size: 10.5px;
+    padding: 6px 9px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .timing-spectrum .ts-zone .style {
+    display: block;
+    font-size: 9px;
+    opacity: 0.85;
+    font-weight: 500;
+    margin-top: 3px;
+    line-height: 1.35;
+  }
+
+  .va-plane {
+    margin: 14px 0;
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .va-plane .va-svg-wrap { flex-shrink: 0; }
+  .va-plane .va-text { flex: 1; min-width: 240px; font-size: 12.5px; }
+  .va-plane .va-text p { margin: 0 0 6px 0; }
+  .va-plane .va-text ul { margin: 0 0 12px 18px; }
+  .va-plane .va-text ul li { margin-bottom: 3px; }
+
+  .motor-ladder {
+    margin: 14px 0 18px;
+    display: grid;
+    gap: 10px;
+  }
+  .motor-step {
+    display: flex;
+    align-items: stretch;
+    background: linear-gradient(90deg, var(--soft), #fff);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .motor-step .step-num {
+    background: var(--vte);
+    color: #fff;
+    padding: 12px 18px;
+    font-weight: 700;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    letter-spacing: 0.05em;
+    min-width: 56px;
+    justify-content: center;
+  }
+  .motor-step.l1 .step-num { background: #4a90e2; }
+  .motor-step.l2 .step-num { background: var(--vte); }
+  .motor-step.l3 .step-num { background: var(--warn); }
+  .motor-step.l4 .step-num { background: var(--risk); }
+  .motor-step .step-content {
+    flex: 1;
+    padding: 12px 16px;
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+  .motor-step .step-content b {
+    display: block;
+    font-size: 13.5px;
+    margin-bottom: 4px;
+    color: var(--vte-deep);
+  }
+  .motor-step.l4 .step-content b { color: var(--risk); }
+  .motor-step .step-content .when {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 6px;
+    font-style: italic;
+  }
+  .motor-step.l4 .step-content .when { color: var(--risk); font-weight: 600; font-style: normal; }
+
+  .biblio {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin: 14px 0;
+  }
+  .biblio-topic {
+    background: var(--soft);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 11px 14px;
+  }
+  .biblio-topic h5 {
+    margin: 0 0 8px 0;
+    font-size: 11px;
+    color: var(--vte);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 700;
+  }
+  .biblio-topic ul {
+    margin: 0;
+    padding-left: 16px;
+    font-size: 11.5px;
+    line-height: 1.55;
+  }
+  .biblio-topic li { margin-bottom: 4px; }
+  .biblio-topic li.star { list-style: none; margin-left: -16px; padding-left: 0; }
+  .biblio-topic li.star::before {
+    content: "★ ";
+    color: var(--gold);
+    font-weight: 700;
+  }
+  .biblio-topic em { font-style: italic; color: var(--vte-deep); }
+
+  @media (max-width: 720px) {
+    .cents-scale { grid-template-columns: 1fr 1fr; }
+    .tension-tri { grid-template-columns: 1fr; }
+    .biblio { grid-template-columns: 1fr; }
+  }
+
+  /* ==================== Responsive ==================== */
+  @media (max-width: 980px) {
+    .dimensions { grid-template-columns: repeat(2, 1fr); }
+    .pipeline { grid-template-columns: repeat(3, 1fr); }
+    .dim-detail .loop-row { grid-template-columns: 80px 1fr; }
+  }
+  @media (max-width: 720px) {
+    .grid, .grid.three, .grid.four, .split { grid-template-columns: 1fr; }
+    .stages { grid-template-columns: 1fr; }
+    .dimensions { grid-template-columns: 1fr; }
+    .pipeline { grid-template-columns: 1fr; }
+    nav.toc ol { columns: 1; }
+    .kv { grid-template-columns: 1fr; }
+    .gates { grid-template-columns: 60px 1fr 80px 80px; }
+    header.cover h1 { font-size: 28px; }
+    .dim-detail .dim-body { grid-template-columns: 1fr; }
+    .dim-detail .dim-block:nth-child(2n+1) { border-right: none; }
+    .dim-detail .loop-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ============ COVER ============ -->
+  <header class="cover">
+    <div class="eyebrow">LV NEXUS · Domain Skill File · v1.0</div>
+    <h1>Vocal Training Engine<br/><span class="accent">VTE — One Engine, Two Voices.</span></h1>
+    <p class="sub">
+      8 차원 보컬 분석 코어 위에 <strong>Agent-Vocal-Pro</strong>(전문가용)와 <strong>Agent-Vocal-Edu</strong>(신체·뇌 발달 학습용) 두 개의 정책 분기가 올라간다.
+      엔진은 하나, 출력은 채널·연령·동의 상태에 따라 완전히 다르게 직조된다.
+    </p>
+    <div class="waveform" aria-hidden="true">
+      <!-- waveform bars -->
+      <span style="height:14px"></span><span style="height:22px"></span><span style="height:8px"></span><span style="height:30px"></span>
+      <span style="height:18px"></span><span style="height:34px"></span><span style="height:12px"></span><span style="height:26px"></span>
+      <span style="height:8px"></span><span style="height:32px"></span><span style="height:22px"></span><span style="height:14px"></span>
+      <span style="height:28px"></span><span style="height:10px"></span><span style="height:24px"></span><span style="height:18px"></span>
+      <span style="height:32px"></span><span style="height:14px"></span><span style="height:8px"></span><span style="height:30px"></span>
+      <span style="height:20px"></span><span style="height:12px"></span><span style="height:26px"></span><span style="height:18px"></span>
+      <span style="height:8px"></span><span style="height:32px"></span><span style="height:16px"></span><span style="height:24px"></span>
+      <span style="height:14px"></span><span style="height:28px"></span><span style="height:10px"></span><span style="height:22px"></span>
+    </div>
+    <div class="meta">
+      <span>Date · 2026-04-24</span>
+      <span>Version · v1.0</span>
+      <span>Engine · VTE 1.0.0</span>
+      <span>Agents · Pro · Edu</span>
+      <span>Frame · AI_Workflow_Skill_Rules_v2 §5 Harness</span>
+      <span>Status · 1차 초안</span>
+    </div>
+  </header>
+
+  <!-- ============ TABS ============ -->
+  <div class="tabs" role="tablist">
+    <button id="tab-engine" class="active" onclick="switchTab('engine')">A. VTE Engine Core</button>
+    <button id="tab-harness" onclick="switchTab('harness')">B. Harness 4 Layers</button>
+    <button id="tab-pro" onclick="switchTab('pro')">C. Agent-Vocal-Pro</button>
+    <button id="tab-edu" onclick="switchTab('edu')">D. Agent-Vocal-Edu</button>
+    <button id="tab-safety" onclick="switchTab('safety')">E. Safety · Risk · Ops</button>
+  </div>
+
+  <!-- ======================================================================
+       A. ENGINE CORE
+  ====================================================================== -->
+  <section id="panel-engine" class="tab-panel active">
+
+    <nav class="toc">
+      <h4>Engine Core 목차</h4>
+      <ol>
+        <li><a href="#a-0">0. 한 줄 정의</a></li>
+        <li><a href="#a-1">1. 8 비협상 원칙 (V-01~V-08)</a></li>
+        <li><a href="#a-2">2. VTE 코어 정의</a></li>
+        <li><a href="#a-3">3. 8 분석 차원</a></li>
+        <li><a href="#a-3-1">3-1. 시각화 설계 철학</a></li>
+        <li><a href="#a-3-2">3-2. 차원별 분석·시각화 솔루션</a></li>
+        <li><a href="#a-4">4. 처리 파이프라인 6단계</a></li>
+        <li><a href="#a-5">5. 단일 엔진, 두 정책 분기</a></li>
+        <li><a href="#a-6">6. 학술적 근거 (Research Foundations)</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="a-0" class="anchor">0. 한 줄 정의</h2>
+    <div class="callout vte">
+      <strong>VTE는 사용자에게 직접 보이지 않는 분석 코어다.</strong>
+      영상 + 음성 + 선택적 모션을 받아 8개 차원으로 정량 분해하고, 원본 아티스트 스킬 자산과 비교해
+      표준 <span class="mono">PerformanceAnalysis</span> JSON을 출력한다.
+      코칭 텍스트는 만들지 않는다 — 그건 에이전트의 일이다.
+    </div>
+
+    <div class="kv">
+      <dt>적용 범위</dt>
+      <dd>VTE Core + Agent-Vocal-Pro + Agent-Vocal-Edu — 단일 사양 진입점</dd>
+      <dt>패턴</dt>
+      <dd>단일 엔진(VTE) + 두 정책 분기(Pro/Edu). 같은 엔진을 호출, 다른 하네스 정책</dd>
+      <dt>준거 프레임</dt>
+      <dd>AI_Workflow_Skill_Rules_v2 §5 Harness Engineering · §3 W02 명세 템플릿</dd>
+      <dt>연계 문서</dt>
+      <dd>LV_NEXUS_Plan_v3 · KMC_extracted · Skill_Agents_v1</dd>
+    </div>
+
+    <h2 id="a-1" class="anchor">1. 8 비협상 원칙 (V-01 ~ V-08)</h2>
+
+    <p>이 8개 원칙은 코드·정책·UX 어디에서도 우회할 수 없다. 위반 시 출력 차단·사고 보고·재설계 대상이다.</p>
+
+    <div class="grid">
+      <div class="card vte">
+        <h4><span class="pill vte">V-01</span> Voice First, Human Body Always</h4>
+        <p class="goal">음성과 신체는 분리되지 않는다</p>
+        <ul><li>호흡·성대·자세 부담을 항상 함께 평가</li></ul>
+      </div>
+      <div class="card vte">
+        <h4><span class="pill vte">V-02</span> Pro ≠ Edu, Same Engine</h4>
+        <p class="goal">엔진은 단일, 정책은 분기</p>
+        <ul><li>Input·Output·Evaluation 정책으로만 분기</li></ul>
+      </div>
+      <div class="card vte">
+        <h4><span class="pill vte">V-03</span> No Appearance Evaluation</h4>
+        <p class="goal">외모·체중·체형은 다루지 않는다</p>
+        <ul><li>Pro/Edu 모두 강제 차단</li></ul>
+      </div>
+      <div class="card vte">
+        <h4><span class="pill vte">V-04</span> Vocal Stress = Stop</h4>
+        <p class="goal">목 이상 신호 = 즉시 휴식</p>
+        <ul><li>의료 에스컬레이션 자동 트리거</li></ul>
+      </div>
+      <div class="card vte">
+        <h4><span class="pill vte">V-05</span> Edu = Praise First, Single Challenge</h4>
+        <p class="goal">칭찬 1 → 챌린지 1 구조 고정</p>
+        <ul><li>Edu 출력의 형태는 토론 불가능</li></ul>
+      </div>
+      <div class="card vte">
+        <h4><span class="pill vte">V-06</span> Minor = Hard Gate</h4>
+        <p class="goal">미성년 = 부모 동의 + 13세 미만 직접 상담 금지</p>
+        <ul><li>예외 없음, 우회 경로 없음</li></ul>
+      </div>
+      <div class="card vte">
+        <h4><span class="pill vte">V-07</span> Reference Asset = Consent Verified</h4>
+        <p class="goal">비교 대상은 동의된 것만</p>
+        <ul><li>Consent Registry 통과 자산만 사용</li></ul>
+      </div>
+      <div class="card vte">
+        <h4><span class="pill vte">V-08</span> Model-Agnostic</h4>
+        <p class="goal">어떤 모델 조합이든 어댑터로 교체 가능</p>
+        <ul><li>W-06 준수 · 워크플로우 코드 변경 없음</li></ul>
+      </div>
+    </div>
+
+    <h2 id="a-2" class="anchor">2. VTE 코어 정의</h2>
+
+    <div class="callout">
+      <strong>VTE는 "분석 + 비교 + 안전 신호" 세 가지만 한다.</strong>
+      코칭 톤·어휘·단계는 모두 Agent의 책임이다. 이 분리가 V-02(같은 엔진, 다른 출력)의 실현 방식이다.
+    </div>
+
+    <div class="diagram">
+      <div class="caption">VTE — Internal Architecture</div>
+      <pre class="mermaid">
+flowchart LR
+  IN[입력<br/>영상·음성·메타] --> CORE
+  subgraph CORE [VTE Core]
+    direction TB
+    S1[① 무결성·라우드니스 검증]
+    S2[② 음성 추출 + F0 / 포만트]
+    S3[③ 8 차원 모델 병렬 실행]
+    S4[④ 원본 자산 벡터 비교]
+    S5[⑤ Vocal Stress 탐지]
+    S6[⑥ JSON 직렬화]
+    S1 --> S2 --> S3 --> S4 --> S5 --> S6
+  end
+  CORE --> OUT[표준 JSON<br/>PerformanceAnalysis]
+  OUT --> AP[Agent-Vocal-Pro]
+  OUT --> AE[Agent-Vocal-Edu]
+  style CORE fill:#e0f2f4,stroke:#0e6b7a
+  style AP fill:#f6ecf9,stroke:#7c2d8e
+  style AE fill:#e6f4ee,stroke:#0f7a56
+      </pre>
+    </div>
+
+    <h2 id="a-3" class="anchor">3. 8 분석 차원</h2>
+    <p>각 차원은 <strong>독립적으로 측정·점수화</strong>되고, 비교 단위가 명확하다. 차원 간 결합은 Validator·Agent 단계에서 일어난다.</p>
+
+    <div class="dimensions">
+      <div class="dim">
+        <span class="id">D1</span>
+        <span class="icon">◐</span>
+        <h5>Breath</h5>
+        <div class="ko">호흡</div>
+        <div class="what">호흡 길이·호흡량·횡격막 안정성</div>
+        <span class="unit">초 · dB · 점수</span>
+      </div>
+      <div class="dim">
+        <span class="id">D2</span>
+        <span class="icon">◉</span>
+        <h5>Phonation</h5>
+        <div class="ko">발성</div>
+        <div class="what">성대 폐쇄·호흡-소리 결합 효율</div>
+        <span class="unit">점수 · 이상 플래그</span>
+      </div>
+      <div class="dim">
+        <span class="id">D3</span>
+        <span class="icon">♪</span>
+        <h5>Pitch</h5>
+        <div class="ko">음정</div>
+        <div class="what">절대음정·인토네이션·이탈 구간</div>
+        <span class="unit">cents · timestamp</span>
+      </div>
+      <div class="dim">
+        <span class="id">D4</span>
+        <span class="icon">▮▮</span>
+        <h5>Rhythm</h5>
+        <div class="ko">리듬</div>
+        <div class="what">박자 정확도·그루브·미세 타이밍</div>
+        <span class="unit">ms 오차 · 점수</span>
+      </div>
+      <div class="dim">
+        <span class="id">D5</span>
+        <span class="icon">◊</span>
+        <h5>Resonance</h5>
+        <div class="ko">공명</div>
+        <div class="what">두성·흉성·믹스 비중</div>
+        <span class="unit">비율 분포</span>
+      </div>
+      <div class="dim">
+        <span class="id">D6</span>
+        <span class="icon">A!</span>
+        <h5>Diction</h5>
+        <div class="ko">발음</div>
+        <div class="what">언어별 모음·자음 정확도</div>
+        <span class="unit">점수 · 언어 코드</span>
+      </div>
+      <div class="dim">
+        <span class="id">D7</span>
+        <span class="icon">◥</span>
+        <h5>Expression</h5>
+        <div class="ko">표현·다이내믹</div>
+        <div class="what">강약·감정 전달·다이내믹 레인지</div>
+        <span class="unit">dB · 점수</span>
+      </div>
+      <div class="dim">
+        <span class="id">D8</span>
+        <span class="icon">⚐</span>
+        <h5>Body Use</h5>
+        <div class="ko">신체 사용</div>
+        <div class="what">자세·턱·혀·입천장 위치 (영상 기반)</div>
+        <span class="unit">점수 · 이상 플래그</span>
+      </div>
+    </div>
+
+    <h2 id="a-3-1" class="anchor">3-1. 시각화 설계 철학 — Trainee × Trainer Dual View</h2>
+
+    <div class="callout vte">
+      <strong>분석은 도구이고, 시각화는 언어다.</strong>
+      엔진의 핵심 가치는 음성 데이터를 8 차원으로 정량화하는 데서 끝나지 않는다 —
+      그 결과를 <em>두 종류의 사용자</em>(셀프 트레이닝하는 트레이니, 가르치는 트레이너)가
+      <strong>각자의 의사결정 속도와 인지 수준</strong>에 맞게 즉시 해석할 수 있어야 비로소 학습이 일어난다.
+      따라서 모든 차원은 <strong>두 개의 시각화 뷰를 쌍으로</strong> 설계된다.
+    </div>
+
+    <div class="grid">
+      <div class="viz-principle">
+        <h4><span class="who">TRAINEE</span>Self-Training View 4 원칙</h4>
+        <ul>
+          <li><strong>1초 인지</strong> — 단일 신호(색·게이지·도트)로 즉시 OK/NG 판단</li>
+          <li><strong>실시간 (≤ 100 ms latency)</strong> — 부르는 동안 보이는 거울</li>
+          <li><strong>본인 직전 시도 대비</strong> — 또래·아티스트 직접 비교 금지(V-03)</li>
+          <li><strong>성공 영역 가시화</strong> — "이 안에 들어오면 OK" 도형으로</li>
+        </ul>
+      </div>
+      <div class="viz-principle">
+        <h4><span class="who">TRAINER</span>Coaching View 4 원칙</h4>
+        <ul>
+          <li><strong>레퍼런스 vs 트레이니 오버레이</strong> + 통계 요약 동시 제공</li>
+          <li><strong>구간 드릴다운</strong> — 타임라인 클릭 → 마디·소절·프레임</li>
+          <li><strong>가설(원인 후보) 자동 카드</strong> — "왜 이 패턴이 나오는가"</li>
+          <li><strong>주간/세션 누적 추세</strong> — 일회성이 아닌 발달 곡선</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout gold">
+      <span class="tag">Dual-View Loop</span>
+      트레이니의 셀프 뷰에서 발생한 신호(시도·실패·교정 시도)는 <strong>그대로 트레이너 콘솔에 누적</strong>되어
+      코칭 뷰의 통계·가설로 변환된다. 둘은 다른 표현이지만 같은 데이터다 — 따라서 <em>피드백 일관성</em>이 자동 보장된다.
+    </div>
+
+    <h2 id="a-3-2" class="anchor">3-2. 차원별 분석·시각화 솔루션</h2>
+
+    <p>각 차원은 <strong>① 분석 방법(어떻게 측정) → ② 진단 신호 / 차원 연계 → ③ Trainee 뷰 → ④ Trainer 뷰 → ⑤ 셀프·코칭 루프</strong> 5 요소로 정의된다.</p>
+
+    <!-- ============ D1 BREATH ============ -->
+    <div class="dim-detail">
+      <div class="dim-header">
+        <span class="id-tag">D1</span>
+        <h3>Breath</h3>
+        <span class="ko-name">호흡 — 모든 발성의 토대</span>
+        <span class="role-tag">Foundation</span>
+      </div>
+      <div class="dim-body">
+        <div class="dim-block">
+          <h4>분석 방법</h4>
+          <ul>
+            <li><strong>호흡음 검출</strong>: 200 Hz~2 kHz 광대역 노이즈 펄스로 흡기 시점·길이 식별</li>
+            <li><strong>호흡군(breath group)</strong>: 발성 활성 구간 사이 인터벌로 마디당 호흡 사용량 측정</li>
+            <li><strong>RMS 엔벨로프 감쇠율</strong>: 지속음 음압 감쇠 기울기 → 횡격막 지지 강도 추정</li>
+            <li><strong>흉식 vs 복식</strong>: 영상 키포인트(흉곽·복부) 변위 비율</li>
+            <li><strong>최대지속발성시간(MPT)</strong>: 한 호흡 /a/ 지속 가능 시간</li>
+          </ul>
+          <div class="metric-row">
+            <span class="m">phrase_breath_len_sec</span>
+            <span class="m">MPT_sec</span>
+            <span class="m">RMS_decay_dBps</span>
+            <span class="m">thoracic/abdominal_ratio</span>
+            <span class="m">leak_db</span>
+          </div>
+        </div>
+
+        <div class="dim-block">
+          <h4>진단 신호 · 차원 연계</h4>
+          <ul>
+            <li>호흡 부족 + 어깨 키포인트 상승 → <strong>D8 자세 보상</strong> 신호</li>
+            <li>호흡 누출(leak) 큼 + D2 폐쇄 약함 → <strong>성문 누출형 발성</strong> 패턴</li>
+            <li>호흡군 짧음 + D7 다이내믹 평탄 → <strong>표현 한계 = 호흡 한계</strong></li>
+            <li>들숨 시간 &lt; 0.4 s + 짧은 호흡군 → <strong>긴장 호흡</strong>(목/어깨 호흡)</li>
+            <li>MPT 감소 추세 + D2 jitter 상승 → <strong>피로/부상 전조</strong> (Vocal Stress 트리거 후보)</li>
+          </ul>
+        </div>
+
+        <div class="dim-block">
+          <h4><span class="tag-mini t">TRAINEE</span>실시간 자가훈련 뷰</h4>
+          <ul>
+            <li><strong>호흡 잔량 게이지</strong> — 가로 바: 들숨에 채워지고 부르는 동안 감소</li>
+            <li><strong>마디별 호흡 마커</strong> — 가사 위 권장 호흡 지점(↓)과 실제 호흡 지점 동시 표시</li>
+            <li><strong>복부 라이브 라인</strong> — 카메라 키포인트 기반 복부 진동을 사인파로</li>
+            <li><strong>성공 조건</strong>: 코러스 진입 직전 잔량 ≥ 60% 유지</li>
+          </ul>
+<div class="gui">
+            <div class="gui-h">Breath HUD <span class="live-dot"></span></div>
+            <div class="gui-row">
+              <span class="label">잔량</span>
+              <div class="bar"><div class="fill ok" style="width:75%"></div></div>
+              <span class="bar-val ok">75%</span>
+            </div>
+            <div class="gui-row" style="margin: 14px 0 12px">
+              <span class="label" style="font-size:10px">verse 1</span>
+              <div class="phrase-track"><span class="bm rec" style="left:78%"></span></div>
+              <span class="label" style="font-size:10px; min-width:auto">chorus</span>
+            </div>
+            <div class="gui-row">
+              <span class="label">복식</span>
+              <svg viewBox="0 0 200 16" preserveAspectRatio="none" style="flex:1; height:18px"><path d="M0,8 Q10,2 20,8 T40,8 T60,8 T80,8 T100,8 T120,8 T140,8 T160,8 T180,8 T200,8" stroke="#1f8a4c" fill="none" stroke-width="1.8"/></svg>
+              <span class="bar-val ok">good</span>
+            </div>
+            <div class="gui-row">
+              <span class="label">흉식</span>
+              <svg viewBox="0 0 200 16" preserveAspectRatio="none" style="flex:1; height:18px"><path d="M0,8 L80,8 Q90,5 100,8 L200,8" stroke="#94a3b8" fill="none" stroke-width="1.5"/></svg>
+              <span class="bar-val">low</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dim-block">
+          <h4><span class="tag-mini c">TRAINER</span>코칭 진단 뷰</h4>
+          <ul>
+            <li><strong>호흡 위치 오버레이</strong> — 레퍼런스(점선) vs 트레이니(실선) 시간축</li>
+            <li><strong>주간 호흡 매트릭스</strong> — 8 마디 × N 회차 일관성 히트맵</li>
+            <li><strong>자동 가설 카드</strong> — "verse 끝 어깨 거상 동반 → 흉식 보상 의심" 자동 라벨</li>
+            <li><strong>Stress 전조 플래그</strong> — MPT·jitter 동반 하락 시 노란 띠 표시</li>
+          </ul>
+<div class="gui">
+            <div class="gui-h">Breath Alignment · 8 bars</div>
+            <div class="track-row">
+              <span class="track-label">ref</span>
+              <div class="track">
+                <span class="dot" style="left:8%"></span>
+                <span class="dot" style="left:33%"></span>
+                <span class="dot" style="left:58%"></span>
+                <span class="dot" style="left:84%"></span>
+              </div>
+            </div>
+            <div class="track-row">
+              <span class="track-label">you</span>
+              <div class="track you">
+                <span class="dot" style="left:8%"></span>
+                <span class="dot miss" style="left:33%"></span>
+                <span class="dot" style="left:58%"></span>
+                <span class="dot miss" style="left:84%"></span>
+              </div>
+            </div>
+            <div class="gui-row" style="margin-top:12px">
+              <span class="label">8주 일관성</span>
+              <div class="spark">
+                <span class="s" style="height:32%"></span>
+                <span class="s" style="height:48%"></span>
+                <span class="s" style="height:62%"></span>
+                <span class="s" style="height:78%"></span>
+                <span class="s" style="height:90%"></span>
+                <span class="s warn" style="height:38%"></span>
+                <span class="s" style="height:75%"></span>
+                <span class="s" style="height:92%"></span>
+              </div>
+              <span class="bar-val warn">7w dip</span>
+            </div>
+            <div class="hyp-card">
+              <span class="title">자동 가설</span>
+              어깨 거상 +0.6 → 흉식 보상 의심 (D8 cross-check)
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="loop-row">
+        <span class="lbl">Self Loop</span>
+        <span>잔량 게이지 코러스 진입 시 ≥ 60% → 통과. 미달 시 다음 시도부터 호흡 마커 0.3 s 앞당김 자동 안내.</span>
+        <span class="lbl">Coach Loop</span>
+        <span>주간 호흡 위치 일관성 ≥ 80% 도달 시 다음 키 한 단계 상승 허용 검토.</span>
+      </div>
+    </div>
+
+    <!-- ============ D2 PHONATION ============ -->
+    <div class="dim-detail">
+      <div class="dim-header">
+        <span class="id-tag">D2</span>
+        <h3>Phonation</h3>
+        <span class="ko-name">발성 — 호흡과 소리의 결합 효율</span>
+        <span class="role-tag">Quality</span>
+      </div>
+      <div class="dim-body">
+        <div class="dim-block">
+          <h4>분석 방법</h4>
+          <ul>
+            <li><strong>CPP (Cepstral Peak Prominence)</strong> — 성대 폐쇄 명료도 정량화</li>
+            <li><strong>HNR (Harmonic-to-Noise Ratio)</strong> — 잡음 성분 비율로 누출/긴장 판단</li>
+            <li><strong>Jitter / Shimmer</strong> — 사이클 간 주파수·진폭 변동 (피로·병변 감지)</li>
+            <li><strong>Onset Attack 분류</strong> — soft / aspirate / hard / pressed 4 모드</li>
+            <li><strong>발성 모드 분류기</strong> — breathy · neutral · pressed (CNN on mel-spec)</li>
+          </ul>
+          <div class="metric-row">
+            <span class="m">CPP_db</span>
+            <span class="m">HNR_db</span>
+            <span class="m">jitter_pct</span>
+            <span class="m">shimmer_pct</span>
+            <span class="m">attack_type</span>
+            <span class="m">phonation_mode</span>
+          </div>
+        </div>
+
+        <div class="dim-block">
+          <h4>진단 신호 · 차원 연계</h4>
+          <ul>
+            <li>HNR 급락 + jitter 상승 → <strong>Vocal Stress 강신호</strong> (V-04 트리거)</li>
+            <li>Pressed 모드 빈도 ↑ + D8 턱 긴장 → <strong>후두 압박</strong> 패턴</li>
+            <li>Breathy 모드 + D1 leak 큼 → <strong>성문 폐쇄 부족</strong></li>
+            <li>고음에서만 pressed → <strong>D5 공명 전환 실패</strong>로 인한 보상</li>
+            <li>주간 jitter 평균 +20% → <strong>피로 누적</strong> → 휴식 권고</li>
+          </ul>
+        </div>
+
+        <div class="dim-block">
+          <h4><span class="tag-mini t">TRAINEE</span>실시간 자가훈련 뷰</h4>
+          <ul>
+            <li><strong>발성 신호등</strong> — 🟢 neutral / 🟡 caution / 🔴 stress 3 단계</li>
+            <li><strong>Onset 도트</strong> — 음 시작점마다 점 색깔 (soft 파랑 / hard 빨강)</li>
+            <li><strong>건강 라인</strong> — HNR 시간축 라인, 임계 아래로 내려가면 진동</li>
+            <li><strong>성공 조건</strong>: 신호등이 60 s 이상 🟢 유지 시 별 1 개 획득</li>
+          </ul>
+<div class="gui">
+            <div class="gui-h">Phonation Status <span class="live-dot"></span></div>
+            <div class="gui-row">
+              <span class="label">신호등</span>
+              <div class="signal">
+                <span class="dot-3 on ok"></span>
+                <span class="dot-3"></span>
+                <span class="dot-3"></span>
+              </div>
+              <span class="bar-val ok">neutral 47s</span>
+            </div>
+            <div class="gui-row">
+              <span class="label">HNR</span>
+              <svg viewBox="0 0 200 30" preserveAspectRatio="none" style="flex:1; height:30px"><line x1="0" y1="22" x2="200" y2="22" stroke="#c1272d" stroke-dasharray="3,2" stroke-width="0.8"/><path d="M0,8 L40,10 L80,12 L100,16 L120,9 L160,18 L200,15" stroke="#0e6b7a" fill="none" stroke-width="1.8"/></svg>
+              <span class="bar-val">18 dB</span>
+            </div>
+            <div class="gui-row">
+              <span class="label">attacks</span>
+              <div class="dot-row">
+                <span class="d ok"></span><span class="d ok"></span><span class="d warn"></span>
+                <span class="d ok"></span><span class="d ok"></span><span class="d warn"></span>
+                <span class="d ok"></span><span class="d ok"></span><span class="d ok"></span><span class="d ok"></span>
+              </div>
+              <span class="bar-val warn">2/10</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dim-block">
+          <h4><span class="tag-mini c">TRAINER</span>코칭 진단 뷰</h4>
+          <ul>
+            <li><strong>발성 모드 타임라인</strong> — breathy/neutral/pressed 색띠 + 가사 동기화</li>
+            <li><strong>스펙트로그램 + 하모닉 명료도</strong> 오버레이 (배음 끊김 시각화)</li>
+            <li><strong>Jitter/Shimmer 추세선</strong> — 4 주 이동평균, 임계선 표시</li>
+            <li><strong>드릴 추천 카드</strong> — "립 트릴 8 마디 × 3" 자동 매칭(D-PHON-003)</li>
+          </ul>
+<div class="gui">
+            <div class="gui-h">Mode Timeline · verse → chorus</div>
+            <div class="mode-stack">
+              <div class="mode-row">
+                <span class="mode-label">breathy</span>
+                <div class="mode-bar"><span class="fill bre" style="left:0%; width:15%"></span></div>
+              </div>
+              <div class="mode-row">
+                <span class="mode-label">neutral</span>
+                <div class="mode-bar"><span class="fill neu" style="left:15%; width:60%"></span></div>
+              </div>
+              <div class="mode-row">
+                <span class="mode-label">pressed</span>
+                <div class="mode-bar"><span class="fill pre" style="left:75%; width:25%"></span></div>
+              </div>
+            </div>
+            <div class="gui-row" style="margin-top:12px">
+              <span class="label">jitter 4w</span>
+              <div class="spark">
+                <span class="s dim" style="height:22%"></span>
+                <span class="s dim" style="height:30%"></span>
+                <span class="s" style="height:42%"></span>
+                <span class="s" style="height:55%"></span>
+                <span class="s warn" style="height:82%"></span>
+                <span class="s" style="height:55%"></span>
+                <span class="s" style="height:42%"></span>
+                <span class="s dim" style="height:30%"></span>
+              </div>
+              <span class="bar-val warn">+19%</span>
+            </div>
+            <div class="drill-rec">
+              <span class="icon">▶</span>
+              <div class="text">립 트릴 8마디 × 3회 <span class="id">D-PHON-003</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="loop-row">
+        <span class="lbl">Self Loop</span>
+        <span>🔴 5 초 이상 지속 → 즉시 휴식 화면 + 물 한 잔 권고. 세션 종료 후 별 카운트 +0.</span>
+        <span class="lbl">Coach Loop</span>
+        <span>주간 pressed 비율 ≥ 25% 시 D5 공명 워밍업 추가, jitter 추세 악화 시 의료 자문 라우팅.</span>
+      </div>
+    </div>
+
+    <!-- ============ D3 PITCH ============ -->
+    <div class="dim-detail">
+      <div class="dim-header">
+        <span class="id-tag">D3</span>
+        <h3>Pitch</h3>
+        <span class="ko-name">음정 — 절대·상대 음정과 인토네이션</span>
+        <span class="role-tag">Accuracy</span>
+      </div>
+      <div class="dim-body">
+        <div class="dim-block">
+          <h4>분석 방법</h4>
+          <ul>
+            <li><strong>F0 추출</strong> — CREPE (Primary) / SWIPE / YIN (fallback)</li>
+            <li><strong>Cents 편차</strong> — 곡 컨텍스트 목표 음 대비 ± cents</li>
+            <li><strong>이탈 구간 검출</strong> — |Δ| ≥ 30 cents가 80 ms 이상 지속</li>
+            <li><strong>Vibrato 분해</strong> — 비율(Hz)·진폭(cents)·시작 지연(ms)</li>
+            <li><strong>Portamento / Pitch slide</strong> — 두 음 간 전이 곡선 분석</li>
+          </ul>
+          <div class="metric-row">
+            <span class="m">f0_hz</span>
+            <span class="m">cents_dev_avg</span>
+            <span class="m">off_pitch_segments[]</span>
+            <span class="m">vibrato_rate_hz</span>
+            <span class="m">vibrato_extent_cents</span>
+          </div>
+        </div>
+
+        <div class="dim-block">
+          <h4>진단 신호 · 차원 연계</h4>
+          <ul>
+            <li>고음 진입에서 −cents → <strong>D1 호흡 부족 sag</strong></li>
+            <li>지속음 후반 +cents 드리프트 → <strong>D5 공명 좁아짐</strong>(목 조임)</li>
+            <li>vibrato 시작 지연 ↑ + 진폭 ↓ → <strong>발성 긴장</strong> (D2 pressed 동반)</li>
+            <li>특정 모음에서만 이탈 → <strong>D6 발음 영향</strong>으로 인한 음정 흐트러짐</li>
+            <li>리듬 어긋난 위치와 음정 이탈 동기 → <strong>곡 인지 부족</strong></li>
+          </ul>
+        </div>
+
+        <div class="dim-block">
+          <h4><span class="tag-mini t">TRAINEE</span>실시간 자가훈련 뷰</h4>
+          <ul>
+            <li><strong>피아노롤 라이브 트래커</strong> — 5 옥타브 그리드, 본인 F0가 점으로 흐름</li>
+            <li><strong>±15 cents 그린존</strong> — 그린존 안에 들어오면 점이 초록, 밖이면 노랑/빨강</li>
+            <li><strong>이탈 즉시 진동</strong> — 폰 햅틱(개인) 또는 화면 펄스</li>
+            <li><strong>성공 조건</strong>: 한 마디 평균 |Δ| ≤ 20 cents</li>
+          </ul>
+<div class="gui">
+            <div class="gui-h">Pitch Tracker · piano roll <span class="live-dot"></span></div>
+            <div class="pianoroll">
+              <span class="pr-label" style="top:18%">G5</span>
+              <span class="pr-label" style="top:38%">F5</span>
+              <span class="pr-label" style="top:62%">E5</span>
+              <span class="pr-label" style="top:84%">D5</span>
+              <div class="pr-row" style="top:18%"></div>
+              <div class="pr-row" style="top:38%"></div>
+              <div class="pr-row" style="top:62%"></div>
+              <div class="pr-row" style="top:84%"></div>
+              <div class="green-zone" style="top:34%; height:8%; left:28px; right:8px"></div>
+              <div class="note-ref" style="top:38%; left:35px; width:28px"></div>
+              <div class="note-ref" style="top:38%; left:75px; width:28px"></div>
+              <div class="note-ref" style="top:38%; left:115px; width:28px"></div>
+              <div class="note-ref" style="top:38%; left:160px; width:38px"></div>
+              <div class="note-you" style="top:62%; left:42px"></div>
+              <div class="note-you" style="top:62%; left:55px"></div>
+              <div class="note-you out" style="top:84%; left:80px"></div>
+              <div class="note-you out" style="top:84%; left:95px"></div>
+              <div class="note-you" style="top:62%; left:125px"></div>
+              <div class="note-you" style="top:62%; left:138px"></div>
+              <div class="note-you out" style="top:18%; left:175px"></div>
+            </div>
+            <div class="legend">
+              <span class="leg-item"><span class="leg-sw ref"></span>레퍼런스</span>
+              <span class="leg-item"><span class="leg-sw you"></span>본인</span>
+              <span class="leg-item"><span class="leg-sw zone"></span>±15 c 그린존</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dim-block">
+          <h4><span class="tag-mini c">TRAINER</span>코칭 진단 뷰</h4>
+          <ul>
+            <li><strong>A/B 오버레이</strong> — 레퍼런스 곡선과 트레이니 곡선 동일 시간축</li>
+            <li><strong>이탈 구간 마커 + 원인 가설</strong> — "+45c@1.2 s · 호흡 부족 의심"</li>
+            <li><strong>Vibrato 확대경</strong> — 지속음 클릭 시 vibrato 파형 확대</li>
+            <li><strong>주간 절대음정 정확도 곡선</strong> — 곡별·구간별 분포</li>
+          </ul>
+<div class="gui">
+            <div class="gui-h">A/B Overlay · chorus 1.0~3.0s</div>
+            <svg viewBox="0 0 240 70" preserveAspectRatio="none" style="width:100%; height:70px">
+              <line x1="0" y1="35" x2="240" y2="35" stroke="#e0e6ed" stroke-width="0.5"/>
+              <path d="M0,35 Q15,20 30,35 T60,35 Q75,15 90,35 T120,35 Q135,18 150,35 T180,35 Q195,15 210,35 T240,35" stroke="#1a8a99" fill="none" stroke-width="1.6" stroke-dasharray="3,2"/>
+              <path d="M0,38 Q15,25 30,35 T60,35 Q75,32 90,35 T120,38 Q135,18 150,35 T180,35 Q195,8 210,32 T240,38" stroke="#f59e0b" fill="none" stroke-width="2"/>
+              <line x1="120" y1="2" x2="120" y2="65" stroke="#c1272d" stroke-width="1" stroke-dasharray="2,2"/>
+              <circle cx="120" cy="38" r="4" fill="none" stroke="#c1272d" stroke-width="1.5"/>
+              <text x="124" y="12" font-size="9" fill="#c1272d" font-weight="700">+45c @1.2s</text>
+            </svg>
+            <div class="legend">
+              <span class="leg-item"><span class="leg-sw ref"></span>ref (점선)</span>
+              <span class="leg-item"><span class="leg-sw you"></span>you (실선)</span>
+            </div>
+            <div class="hyp-card">
+              <span class="title">이탈 가설</span>
+              호흡 부족 의심 — D1 phrase_breath_len 짧음 동반 확인
+            </div>
+            <div class="gui-row" style="margin-top:8px; flex-wrap:wrap; gap:6px">
+              <span class="label">vibrato</span>
+              <span class="kvp">rate <b>5.6 Hz</b></span>
+              <span class="kvp">ext <b>28 c</b></span>
+              <span class="kvp warn">delay <b>120 ms</b></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="loop-row">
+        <span class="lbl">Self Loop</span>
+        <span>마디 평균 |Δ| ≤ 20 c 3 회 연속 → 다음 마디 자동 도전. 실패 시 50% 슬로우 모드 자동 진입.</span>
+        <span class="lbl">Coach Loop</span>
+        <span>이탈 패턴이 D1·D5 신호와 동기 → 호흡 또는 공명 드릴 우선. 단순 인지 문제면 인터벌 청취 훈련.</span>
+      </div>
+    </div>
+
+    <!-- ============ D4 RHYTHM ============ -->
+    <div class="dim-detail">
+      <div class="dim-header">
+        <span class="id-tag">D4</span>
+        <h3>Rhythm</h3>
+        <span class="ko-name">리듬 — 박자·그루브·미세 타이밍</span>
+        <span class="role-tag">Timing</span>
+      </div>
+      <div class="dim-body">
+        <div class="dim-block">
+          <h4>분석 방법</h4>
+          <ul>
+            <li><strong>Onset 검출</strong> — Spectral flux + ML onset detector</li>
+            <li><strong>IOI(Inter-Onset Interval) 편차</strong> — 비트 그리드 대비 ms 오차</li>
+            <li><strong>Push / Pull</strong> — 평균 부호로 앞박/뒷박 성향 판단</li>
+            <li><strong>Groove vector</strong> — swing ratio, 16분 분포 패턴</li>
+            <li><strong>BPM 안정도</strong> — 곡 내부 템포 변동 표준편차</li>
+          </ul>
+          <div class="metric-row">
+            <span class="m">timing_offset_ms_avg</span>
+            <span class="m">push_pull_signed_ms</span>
+            <span class="m">swing_ratio</span>
+            <span class="m">tempo_stability_pct</span>
+          </div>
+        </div>
+
+        <div class="dim-block">
+          <h4>진단 신호 · 차원 연계</h4>
+          <ul>
+            <li>일관된 +30 ms 늦음 + D1 호흡군 짧음 → <strong>호흡 짜내기</strong>로 박 늦음</li>
+            <li>16 분 음표만 들쭉날쭉 → <strong>곡 인지 부족</strong> (구간 청취 훈련 필요)</li>
+            <li>chorus에서만 빨라짐 + D7 다이내믹 급상승 → <strong>감정 과잉으로 인한 가속</strong></li>
+            <li>D6 자음 발화 늦음 → <strong>딕션 타이밍</strong> 문제 (리듬 인지는 정상)</li>
+          </ul>
+        </div>
+
+        <div class="dim-block">
+          <h4><span class="tag-mini t">TRAINEE</span>실시간 자가훈련 뷰</h4>
+          <ul>
+            <li><strong>비트 그리드 도트</strong> — 박마다 가이드 점, 본인 onset이 위/아래로 살짝 변위</li>
+            <li><strong>Push/Pull 바</strong> — 좌(early) ↔ 우(late) 미터, 0이 정확</li>
+            <li><strong>그루브 메트로놈</strong> — 햅틱·LED 비주얼로 비트 가이드</li>
+            <li><strong>성공 조건</strong>: 한 마디 |오차| 평균 ≤ 25 ms</li>
+          </ul>
+<div class="gui">
+            <div class="gui-h">Beat Grid · 4/4 · 1 bar <span class="live-dot"></span></div>
+            <div class="beat-grid">
+              <span class="row-label">beat</span>
+              <span class="cell beat"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span>
+              <span class="cell beat"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span>
+              <span class="cell beat"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span>
+              <span class="cell beat"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span>
+              <span class="row-label">you</span>
+              <span class="cell hit-ok"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span>
+              <span class="cell"></span><span class="cell hit-late"></span><span class="cell"></span><span class="cell"></span>
+              <span class="cell hit-ok"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span>
+              <span class="cell"></span><span class="cell hit-late"></span><span class="cell"></span><span class="cell"></span>
+            </div>
+            <div class="gui-row" style="margin-top:14px; padding-bottom:12px">
+              <span class="label">push/pull</span>
+              <div class="push-pull">
+                <span class="pp-center"></span>
+                <span class="needle" style="left:62%"></span>
+                <span class="pp-label l">early</span>
+                <span class="pp-label r">late</span>
+              </div>
+              <span class="bar-val warn">+18ms</span>
+            </div>
+            <div class="gui-row">
+              <span class="label">햅틱</span>
+              <div class="dot-row">
+                <span class="d ref"></span><span class="d ref"></span><span class="d ref"></span><span class="d ref"></span>
+              </div>
+              <span class="bar-val ok">on</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dim-block">
+          <h4><span class="tag-mini c">TRAINER</span>코칭 진단 뷰</h4>
+          <ul>
+            <li><strong>리듬 핑거프린트 히트맵</strong> — 16 셀(beat) × N 회차, 색=오차 부호</li>
+            <li><strong>마이크로 타이밍 히스토그램</strong> — 평균·표준편차·치우침 시각화</li>
+            <li><strong>구간별 BPM 곡선</strong> — verse / pre / chorus 템포 안정도</li>
+            <li><strong>드릴 카드</strong> — 50%·75%·100% 단계별 클릭 동기화 훈련</li>
+          </ul>
+<div class="gui">
+            <div class="gui-h">Groove Fingerprint · weekly</div>
+            <div class="beat-grid">
+              <span class="row-label">W1</span>
+              <span class="cell hit-ok"></span><span class="cell"></span><span class="cell"></span><span class="cell hit-ok"></span>
+              <span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span>
+              <span class="cell hit-ok"></span><span class="cell"></span><span class="cell"></span><span class="cell hit-ok"></span>
+              <span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span>
+              <span class="row-label">W2</span>
+              <span class="cell hit-ok"></span><span class="cell"></span><span class="cell"></span><span class="cell hit-ok"></span>
+              <span class="cell"></span><span class="cell"></span><span class="cell hit-late"></span><span class="cell"></span>
+              <span class="cell hit-ok"></span><span class="cell"></span><span class="cell"></span><span class="cell hit-ok"></span>
+              <span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span>
+              <span class="row-label">W3</span>
+              <span class="cell hit-ok"></span><span class="cell"></span><span class="cell"></span><span class="cell hit-ok"></span>
+              <span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span>
+              <span class="cell hit-ok"></span><span class="cell"></span><span class="cell"></span><span class="cell hit-late"></span>
+              <span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span>
+            </div>
+            <div class="gui-row" style="margin-top:12px">
+              <span class="label">timing hist</span>
+              <div class="spark">
+                <span class="s dim" style="height:18%"></span>
+                <span class="s dim" style="height:30%"></span>
+                <span class="s" style="height:50%"></span>
+                <span class="s" style="height:75%"></span>
+                <span class="s warn" style="height:92%"></span>
+                <span class="s warn" style="height:78%"></span>
+                <span class="s" style="height:55%"></span>
+                <span class="s dim" style="height:35%"></span>
+                <span class="s dim" style="height:18%"></span>
+              </div>
+              <span class="bar-val warn">bias +14ms</span>
+            </div>
+            <div class="legend">
+              <span class="leg-item"><span class="leg-sw" style="background:#2bb872"></span>on-time</span>
+              <span class="leg-item"><span class="leg-sw" style="background:#d97706"></span>late</span>
+              <span class="leg-item"><span class="leg-sw" style="background:#4a90e2"></span>early</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="loop-row">
+        <span class="lbl">Self Loop</span>
+        <span>마디 평균 오차 ≤ 25 ms 도달 → 햅틱 가이드 자동 OFF. 미달 시 50% 슬로우 + 메트로놈 강조.</span>
+        <span class="lbl">Coach Loop</span>
+        <span>핑거프린트가 D1/D7 신호와 동기 → 호흡·다이내믹 우선. 단독이면 청취 훈련 + 클릭 동기화.</span>
+      </div>
+    </div>
+
+    <!-- ============ D5 RESONANCE ============ -->
+    <div class="dim-detail">
+      <div class="dim-header">
+        <span class="id-tag">D5</span>
+        <h3>Resonance</h3>
+        <span class="ko-name">공명 — 두성·흉성·믹스 비중</span>
+        <span class="role-tag">Tone Color</span>
+      </div>
+      <div class="dim-body">
+        <div class="dim-block">
+          <h4>분석 방법</h4>
+          <ul>
+            <li><strong>Formant tracking</strong> — F1·F2·F3 시간축 추적 (LPC + 모음 정규화)</li>
+            <li><strong>Singer's Formant cluster</strong> — 2.5~3.5 kHz 강도 비율</li>
+            <li><strong>Spectral centroid · tilt</strong> — 음색 밝기 / 어둠 정량화</li>
+            <li><strong>Chest / Mix / Head 분류기</strong> — 스펙트럴 엔벨로프 + F0 위치 결합</li>
+            <li><strong>Twang / Cry 색채</strong> — 좁은 후두 + 명료한 배음 패턴</li>
+          </ul>
+          <div class="metric-row">
+            <span class="m">f1_hz / f2_hz</span>
+            <span class="m">singer_formant_db</span>
+            <span class="m">spectral_centroid_hz</span>
+            <span class="m">chest/mix/head_pct</span>
+          </div>
+        </div>
+
+        <div class="dim-block">
+          <h4>진단 신호 · 차원 연계</h4>
+          <ul>
+            <li>고음에서 chest 100% 유지 → <strong>벨팅 무리</strong> (D2 pressed 동반 시 즉시 경고)</li>
+            <li>공명 전환 실패 + D3 pitch sag → <strong>break point 회피 패턴</strong></li>
+            <li>Singer's formant 약함 + D7 다이내믹 부족 → <strong>전달력 약함</strong></li>
+            <li>spectral centroid 급변동 → <strong>모음 이동 시 공명 불안정</strong> (D6 영향)</li>
+          </ul>
+        </div>
+
+        <div class="dim-block">
+          <h4><span class="tag-mini t">TRAINEE</span>실시간 자가훈련 뷰</h4>
+          <ul>
+            <li><strong>공명 삼각형</strong> — Chest / Mix / Head 3 꼭짓점, 본인 위치가 공으로 표시</li>
+            <li><strong>밝기 다이얼</strong> — spectral centroid 가로 다이얼 (어두움 ↔ 밝음)</li>
+            <li><strong>구간 목표 영역</strong> — verse=Chest, pre=Mix, chorus=Mix-Head 식 가이드 영역</li>
+            <li><strong>성공 조건</strong>: 곡 가이드 영역 안에 70% 시간 머물기</li>
+          </ul>
+<div class="gui">
+            <div class="gui-h">Resonance Triangle <span class="live-dot"></span></div>
+            <div style="display:flex; justify-content:center">
+              <svg viewBox="0 0 200 130" style="width:170px; height:130px">
+                <defs>
+                  <linearGradient id="rzone" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="rgba(31,138,76,0.22)"/>
+                    <stop offset="100%" stop-color="rgba(31,138,76,0.05)"/>
+                  </linearGradient>
+                </defs>
+                <polygon points="100,30 145,90 55,90" fill="url(#rzone)" stroke="rgba(31,138,76,0.6)" stroke-dasharray="3,2" stroke-width="1"/>
+                <polygon points="100,15 180,115 20,115" fill="none" stroke="#0e6b7a" stroke-width="1.6"/>
+                <text x="100" y="10" text-anchor="middle" font-size="10" fill="#0e6b7a" font-weight="700">Head</text>
+                <text x="14" y="125" text-anchor="end" font-size="10" fill="#0e6b7a" font-weight="700">Chest</text>
+                <text x="186" y="125" font-size="10" fill="#0e6b7a" font-weight="700">Mix</text>
+                <circle cx="110" cy="65" r="14" fill="none" stroke="#f59e0b" stroke-width="1" opacity="0.35"/>
+                <circle cx="110" cy="65" r="6.5" fill="#f59e0b" stroke="#fff" stroke-width="2"/>
+              </svg>
+            </div>
+            <div class="gui-row">
+              <span class="label">target zone</span>
+              <div class="bar"><div class="fill ok" style="width:78%"></div></div>
+              <span class="bar-val ok">in 78%</span>
+            </div>
+            <div class="gui-row">
+              <span class="label">brightness</span>
+              <div class="push-pull">
+                <span class="needle" style="left:55%"></span>
+                <span class="pp-label l">dark</span>
+                <span class="pp-label r">bright</span>
+              </div>
+              <span class="bar-val">2.6kHz</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dim-block">
+          <h4><span class="tag-mini c">TRAINER</span>코칭 진단 뷰</h4>
+          <ul>
+            <li><strong>Formant migration trail</strong> — F1/F2 평면 위 모음·구간별 궤적</li>
+            <li><strong>Singer's formant 강도 바</strong> — 구간별 막대그래프</li>
+            <li><strong>Break point 마커</strong> — 공명 전환 실패 위치 자동 표시</li>
+            <li><strong>레퍼런스 색채 매칭률</strong> — twang/cry/yawn 4 색채 라벨 vs 트레이니</li>
+          </ul>
+<div class="gui">
+            <div class="gui-h">F1-F2 Migration · /a/ → /i/</div>
+            <svg viewBox="0 0 240 110" style="width:100%; height:110px">
+              <line x1="20" y1="100" x2="230" y2="100" stroke="#d4dbe5"/>
+              <line x1="20" y1="10" x2="20" y2="100" stroke="#d4dbe5"/>
+              <text x="125" y="108" text-anchor="middle" font-size="8.5" fill="#8a96a8">F1 →</text>
+              <text x="6" y="56" font-size="8.5" fill="#8a96a8" transform="rotate(-90 8 56)">F2 ↑</text>
+              <path d="M55,80 L95,55 L145,28 L195,16" stroke="#1a8a99" fill="none" stroke-width="1.6" stroke-dasharray="3,2"/>
+              <circle cx="55" cy="80" r="4" fill="#1a8a99"/>
+              <circle cx="95" cy="55" r="4" fill="#1a8a99"/>
+              <circle cx="145" cy="28" r="4" fill="#1a8a99"/>
+              <circle cx="195" cy="16" r="4" fill="#1a8a99"/>
+              <path d="M60,86 L100,72 L150,55 L190,42" stroke="#f59e0b" fill="none" stroke-width="2"/>
+              <circle cx="60" cy="86" r="4" fill="#f59e0b"/>
+              <circle cx="100" cy="72" r="4" fill="#f59e0b"/>
+              <circle cx="150" cy="55" r="4.5" fill="#c1272d" stroke="#fff" stroke-width="1.5"/>
+              <circle cx="190" cy="42" r="4.5" fill="#c1272d" stroke="#fff" stroke-width="1.5"/>
+              <text x="155" y="50" font-size="9.5" fill="#c1272d" font-weight="700">▲ break</text>
+            </svg>
+            <div class="legend">
+              <span class="leg-item"><span class="leg-sw ref"></span>ref</span>
+              <span class="leg-item"><span class="leg-sw you"></span>you</span>
+            </div>
+            <div class="gui-row" style="margin-top:10px">
+              <span class="label">색채 매칭</span>
+              <div class="match-bars">
+                <span class="mb"><b>cry</b><span class="mb-bar"><span class="mb-fill" style="width:80%"></span></span></span>
+                <span class="mb"><b>twang</b><span class="mb-bar"><span class="mb-fill" style="width:60%"></span></span></span>
+                <span class="mb"><b>yawn</b><span class="mb-bar"><span class="mb-fill" style="width:30%"></span></span></span>
+              </div>
+            </div>
+            <div class="hyp-card risk">
+              <span class="title">Break Point</span>
+              @ 2.4s · chest→mix 전환 실패 (D2 pressed 동반)
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="loop-row">
+        <span class="lbl">Self Loop</span>
+        <span>가이드 영역 in-time ≥ 70% 도달 → 다음 곡 추천. 미달 시 5 분 모음 공명 워밍업 자동 큐.</span>
+        <span class="lbl">Coach Loop</span>
+        <span>break point 반복 위치 = 다음 세션 우선 드릴. D2 pressed 동반 시 휴식 후 재시도.</span>
+      </div>
+    </div>
+
+    <!-- ============ D6 DICTION ============ -->
+    <div class="dim-detail">
+      <div class="dim-header">
+        <span class="id-tag">D6</span>
+        <h3>Diction</h3>
+        <span class="ko-name">발음 — 언어별 모음·자음 정확도</span>
+        <span class="role-tag">Articulation</span>
+      </div>
+      <div class="dim-body">
+        <div class="dim-block">
+          <h4>분석 방법</h4>
+          <ul>
+            <li><strong>다국어 ASR Forced Alignment</strong> — 가사와 음성 음소 시간 정렬</li>
+            <li><strong>모음 정확도</strong> — F1/F2 평면에서 IPA 목표 영역 일치도</li>
+            <li><strong>자음 명료도</strong> — 자음 onset 강도·지속 시간·위치</li>
+            <li><strong>외국어 발음 거리</strong> — 모국어 vs 목표어 음소 distance (CLIP-style)</li>
+            <li><strong>이중모음·받침</strong> — 한국어 종성, 영어 reduction 등 언어별 특화</li>
+          </ul>
+          <div class="metric-row">
+            <span class="m">phoneme_alignment[]</span>
+            <span class="m">vowel_f1f2_err_hz</span>
+            <span class="m">consonant_clarity_pct</span>
+            <span class="m">l1_l2_distance</span>
+          </div>
+        </div>
+
+        <div class="dim-block">
+          <h4>진단 신호 · 차원 연계</h4>
+          <ul>
+            <li>특정 모음에서만 D3 음정 이탈 → <strong>모음 형태 불안정</strong>이 음정 영향</li>
+            <li>자음 onset이 D4 박과 어긋남 → <strong>딕션 지연</strong> (리듬 인지는 정상)</li>
+            <li>L2 거리 멀고 D5 centroid 변동 → <strong>외국어 발음 시 공명 흐트러짐</strong></li>
+            <li>받침 약함 + D7 다이내믹 약함 → <strong>구절 끝맺음 약함</strong> 패턴</li>
+          </ul>
+        </div>
+
+        <div class="dim-block">
+          <h4><span class="tag-mini t">TRAINEE</span>실시간 자가훈련 뷰</h4>
+          <ul>
+            <li><strong>가사 컬러 하이라이트</strong> — 음소별 정확도(녹/노/적) 실시간</li>
+            <li><strong>모음 사다리꼴</strong> — IPA chart 위 본인 발음 점, 목표 영역 표시</li>
+            <li><strong>자음 클릭 미터</strong> — 자음마다 명료도 점수 점멸</li>
+            <li><strong>성공 조건</strong>: 코러스 가사 평균 정확도 ≥ 80%</li>
+          </ul>
+<div class="gui">
+            <div class="gui-h">Lyrics Alignment <span class="live-dot"></span></div>
+            <div class="lyrics-line">
+              <span class="ph ok">love</span>
+              <span class="ph warn">me</span>
+              <span class="ph ok">like</span>
+              <span class="ph warn">you</span>
+              <span class="ph ok">do</span>
+            </div>
+            <div class="legend" style="margin-top:6px">
+              <span class="leg-item"><span class="leg-sw" style="background:#c8e8d4"></span>발음 정확</span>
+              <span class="leg-item"><span class="leg-sw" style="background:#fbe4ad"></span>모음 흐트러짐</span>
+            </div>
+            <div class="gui-row" style="margin-top:12px">
+              <span class="label">L2 거리</span>
+              <div class="bar"><div class="fill warn" style="width:42%"></div></div>
+              <span class="bar-val warn">0.42</span>
+            </div>
+
+            <div class="vchart-section">
+              <div class="vchart-h">
+                <span class="vchart-title">Vowel Chart · drilling <span class="vc-target">/u/</span> in "you"</span>
+                <span class="kvp warn">drift <b>+22 Hz</b></span>
+              </div>
+              <svg viewBox="0 0 320 185" style="width:100%; height:auto">
+                <defs>
+                  <marker id="arr-drift-d6" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                    <polygon points="0,0 8,4 0,8" fill="#c1272d"/>
+                  </marker>
+                </defs>
+
+                <!-- axis labels -->
+                <text x="14" y="46" font-size="9.5" fill="#8a96a8" font-weight="700" letter-spacing="0.08em">HIGH</text>
+                <text x="14" y="138" font-size="9.5" fill="#8a96a8" font-weight="700" letter-spacing="0.08em">LOW</text>
+                <text x="48" y="178" font-size="9.5" fill="#8a96a8" font-weight="700" letter-spacing="0.08em">FRONT</text>
+                <text x="246" y="178" font-size="9.5" fill="#8a96a8" font-weight="700" letter-spacing="0.08em">BACK</text>
+
+                <!-- polygon -->
+                <polygon points="78,42 222,42 252,132 48,132" fill="rgba(14,107,122,0.04)" stroke="#0e6b7a" stroke-width="1.3"/>
+
+                <!-- internal grid -->
+                <line x1="150" y1="42" x2="150" y2="132" stroke="#dde4eb" stroke-width="0.6" stroke-dasharray="2,3"/>
+                <line x1="63" y1="87" x2="237" y2="87" stroke="#dde4eb" stroke-width="0.6" stroke-dasharray="2,3"/>
+
+                <!-- /i/ front-high -->
+                <circle cx="78" cy="42" r="3.5" fill="#0e6b7a"/>
+                <text x="78" y="32" text-anchor="middle" font-size="13" fill="#0e6b7a" font-weight="700" font-family="ui-monospace, monospace">/i/</text>
+
+                <!-- /u/ back-high (TARGET) -->
+                <circle cx="222" cy="42" r="16" fill="rgba(26,138,153,0.14)" stroke="#1a8a99" stroke-width="1.6" stroke-dasharray="3,2"/>
+                <circle cx="222" cy="42" r="3.5" fill="#0e6b7a"/>
+                <text x="222" y="32" text-anchor="middle" font-size="13" fill="#0e6b7a" font-weight="700" font-family="ui-monospace, monospace">/u/</text>
+                <line x1="240" y1="42" x2="262" y2="42" stroke="#1a8a99" stroke-width="0.8"/>
+                <text x="266" y="46" font-size="9.5" fill="#1a8a99" font-weight="700">target</text>
+
+                <!-- /e/ mid-front -->
+                <circle cx="108" cy="87" r="2.6" fill="#94a3b8"/>
+                <text x="100" y="91" text-anchor="end" font-size="11" fill="#8a96a8" font-family="ui-monospace, monospace">/e/</text>
+
+                <!-- /o/ mid-back -->
+                <circle cx="192" cy="87" r="2.6" fill="#94a3b8"/>
+                <text x="200" y="91" font-size="11" fill="#8a96a8" font-family="ui-monospace, monospace">/o/</text>
+
+                <!-- /a/ low-front -->
+                <circle cx="48" cy="132" r="3.5" fill="#0e6b7a"/>
+                <text x="48" y="152" text-anchor="middle" font-size="13" fill="#0e6b7a" font-weight="700" font-family="ui-monospace, monospace">/a/</text>
+
+                <!-- /ɑ/ low-back -->
+                <circle cx="252" cy="132" r="3.5" fill="#0e6b7a"/>
+                <text x="252" y="152" text-anchor="middle" font-size="13" fill="#0e6b7a" font-weight="700" font-family="ui-monospace, monospace">/ɑ/</text>
+
+                <!-- drift arrow target → you -->
+                <line x1="218" y1="50" x2="180" y2="68" stroke="#c1272d" stroke-width="1.5" stroke-dasharray="3,2" marker-end="url(#arr-drift-d6)"/>
+
+                <!-- you position -->
+                <circle cx="175" cy="70" r="14" fill="none" stroke="#f59e0b" stroke-width="0.8" opacity="0.5"/>
+                <circle cx="175" cy="70" r="6.5" fill="#f59e0b" stroke="#fff" stroke-width="2"/>
+                <text x="175" y="92" text-anchor="middle" font-size="10.5" fill="#c1272d" font-weight="700">you</text>
+              </svg>
+              <div class="legend" style="margin-top:6px">
+                <span class="leg-item"><span class="leg-sw" style="background:rgba(26,138,153,0.30); border:1px dashed #1a8a99; border-radius:50%"></span>target zone</span>
+                <span class="leg-item"><span class="leg-sw you"></span>현재 위치</span>
+                <span class="leg-item"><span style="display:inline-block; width:14px; border-top:1.5px dashed #c1272d; margin-right:5px; vertical-align:3px"></span>이탈 방향</span>
+              </div>
+            </div>
+
+            <div class="hyp-card">
+              <span class="title">교정 팁 · /u/</span>
+              입술을 더 둥글게 모으고 혀를 뒤로 — 현재 /o/ 방향으로 22 Hz 이탈 중
+            </div>
+          </div>
+        </div>
+
+        <div class="dim-block">
+          <h4><span class="tag-mini c">TRAINER</span>코칭 진단 뷰</h4>
+          <ul>
+            <li><strong>음소 타임라인</strong> — 가사 + 음소 + 강도 + 정확도 5 트랙 동기</li>
+            <li><strong>L1↔L2 매핑 진단</strong> — 모국어 영향 음소 자동 표시</li>
+            <li><strong>드릴 처방</strong> — 특정 모음/자음 타겟 8 단계 발음 훈련 자동 큐</li>
+            <li><strong>주간 음소 정확도 매트릭스</strong> — IPA 음소별 평균 정확도 색표</li>
+          </ul>
+<div class="gui">
+            <div class="gui-h">Phoneme Matrix · weekly</div>
+            <div class="phon-mat">
+              <span class="pm-label"></span>
+              <span class="pm-label">/i/</span><span class="pm-label">/e/</span><span class="pm-label">/a/</span><span class="pm-label">/o/</span><span class="pm-label">/u/</span><span class="pm-label">/r/</span><span class="pm-label">/θ/</span>
+              <span class="pm-label">W1</span>
+              <span class="cell lvl4">85</span><span class="cell lvl4">88</span><span class="cell lvl4">90</span><span class="cell lvl4">82</span><span class="cell lvl3">75</span><span class="cell lvl1">38</span><span class="cell lvl1">25</span>
+              <span class="pm-label">W2</span>
+              <span class="cell lvl5">90</span><span class="cell lvl4">88</span><span class="cell lvl4">90</span><span class="cell lvl4">82</span><span class="cell lvl4">80</span><span class="cell lvl2">52</span><span class="cell lvl1">35</span>
+              <span class="pm-label">W3</span>
+              <span class="cell lvl5">92</span><span class="cell lvl5">95</span><span class="cell lvl4">90</span><span class="cell lvl4">85</span><span class="cell lvl4">82</span><span class="cell lvl3">70</span><span class="cell lvl1">42</span>
+            </div>
+            <div class="legend" style="margin-top:8px">
+              <span class="leg-item"><span class="leg-sw" style="background:#fed7d7"></span>&lt; 50</span>
+              <span class="leg-item"><span class="leg-sw" style="background:#fbe4ad"></span>50–69</span>
+              <span class="leg-item"><span class="leg-sw" style="background:#c8e8d4"></span>70–84</span>
+              <span class="leg-item"><span class="leg-sw" style="background:#1f8a4c"></span>≥ 85</span>
+            </div>
+            <div class="drill-rec">
+              <span class="icon">▶</span>
+              <div class="text">/θ/ tongue position drill <span class="id">D-DIC-014</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="loop-row">
+        <span class="lbl">Self Loop</span>
+        <span>코러스 평균 정확도 ≥ 80% 도달 → 풀 송 모드 해제. 미달 음소만 자동 반복 미니 게임.</span>
+        <span class="lbl">Coach Loop</span>
+        <span>L2 거리 큰 음소가 D3·D5에 영향 → 발음을 먼저 잡고 음정·공명 재측정.</span>
+      </div>
+    </div>
+
+    <!-- ============ D7 EXPRESSION ============ -->
+    <div class="dim-detail">
+      <div class="dim-header">
+        <span class="id-tag">D7</span>
+        <h3>Expression</h3>
+        <span class="ko-name">표현 — 다이내믹·감정 전달</span>
+        <span class="role-tag">Dynamics</span>
+      </div>
+      <div class="dim-body">
+        <div class="dim-block">
+          <h4>분석 방법</h4>
+          <ul>
+            <li><strong>RMS 다이내믹 곡선</strong> — 시간축 음압 envelope</li>
+            <li><strong>다이내믹 레인지</strong> — 곡 전체 max-min dB</li>
+            <li><strong>Crescendo / Decrescendo</strong> 검출 — slope 임계 통과 구간</li>
+            <li><strong>Accent 검출</strong> — local energy peak + spectral 변화</li>
+            <li><strong>Prosody 감정 분류</strong> — pitch contour + tempo + dynamics 결합</li>
+          </ul>
+          <div class="metric-row">
+            <span class="m">dynamic_range_db</span>
+            <span class="m">cresc_slope_dbps</span>
+            <span class="m">accent_count</span>
+            <span class="m">emotion_label</span>
+            <span class="m">phrase_arc_score</span>
+          </div>
+        </div>
+
+        <div class="dim-block">
+          <h4>진단 신호 · 차원 연계</h4>
+          <ul>
+            <li>다이내믹 레인지 &lt; 8 dB → <strong>밋밋함</strong> (D1 호흡 + D5 공명 동시 점검)</li>
+            <li>Accent가 D4 강박과 어긋남 → <strong>의도 강세 위치 부적절</strong></li>
+            <li>chorus에서 cresc 부재 → <strong>구조적 빌드업 결여</strong></li>
+            <li>감정 분류와 가사 의미 불일치 → <strong>해석 부족</strong> (트레이너 코멘트 필요)</li>
+          </ul>
+        </div>
+
+        <div class="dim-block">
+          <h4><span class="tag-mini t">TRAINEE</span>실시간 자가훈련 뷰</h4>
+          <ul>
+            <li><strong>다이내믹 트레이서</strong> — 위에서 흘러오는 목표 곡선을 본인이 따라 그리기</li>
+            <li><strong>감정 메달</strong> — 구간 종료 시 감정 라벨 + 전달력 점수 표시</li>
+            <li><strong>Accent 별</strong> — 의도 강세 지점에 도달하면 별 반짝임</li>
+            <li><strong>성공 조건</strong>: 곡 다이내믹 레인지 ≥ 12 dB & accent 6/8 적중</li>
+          </ul>
+<div class="gui">
+            <div class="gui-h">Dynamic Tracer · phrase 1 <span class="live-dot"></span></div>
+            <svg viewBox="0 0 260 90" style="width:100%; height:90px">
+              <line x1="22" y1="68" x2="258" y2="68" stroke="#d4dbe5"/>
+              <line x1="22" y1="10" x2="22" y2="68" stroke="#d4dbe5"/>
+              <text x="6" y="14" font-size="8.5" fill="#8a96a8">80</text>
+              <text x="6" y="40" font-size="8.5" fill="#8a96a8">70</text>
+              <text x="6" y="66" font-size="8.5" fill="#8a96a8">60</text>
+              <text x="262" y="80" text-anchor="end" font-size="8" fill="#8a96a8">dB</text>
+              <path d="M22,60 Q70,30 110,16 Q150,10 200,22 Q230,38 258,55" stroke="#1a8a99" fill="none" stroke-width="1.6" stroke-dasharray="3,2"/>
+              <path d="M22,58 Q60,46 100,32 Q140,26 170,36 Q200,50 258,60" stroke="#f59e0b" fill="none" stroke-width="2.2"/>
+              <text x="180" y="52" font-size="9" fill="#c1272d" font-weight="700">build-up 약함</text>
+            </svg>
+            <div class="legend">
+              <span class="leg-item"><span class="leg-sw ref"></span>target</span>
+              <span class="leg-item"><span class="leg-sw you"></span>you</span>
+            </div>
+            <div class="gui-row" style="margin-top:10px">
+              <span class="label">accents</span>
+              <div class="dot-row" style="gap:4px">
+                <span class="star on">★</span><span class="star on">★</span><span class="star">★</span>
+                <span class="star on">★</span><span class="star">★</span><span class="star on">★</span>
+                <span class="star on">★</span><span class="star on">★</span>
+              </div>
+              <span class="bar-val">6/8</span>
+            </div>
+            <div class="gui-row" style="flex-wrap:wrap; gap:6px">
+              <span class="label">emotion</span>
+              <span class="kvp ok">warm <b>0.74</b></span>
+              <span class="kvp">urgent <b>0.21</b></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dim-block">
+          <h4><span class="tag-mini c">TRAINER</span>코칭 진단 뷰</h4>
+          <ul>
+            <li><strong>구절 아치(phrase arc) A/B</strong> — 레퍼런스 vs 트레이니 곡선 오버레이</li>
+            <li><strong>감정 레이더</strong> — warmth/urgency/sadness/joy 4 축 비교</li>
+            <li><strong>구조 빌드업 그래프</strong> — verse / pre / chorus / bridge 구간 상승 곡선</li>
+            <li><strong>가사 의미 ↔ 다이내믹 정렬</strong> — 핵심 단어 강세 매칭률</li>
+          </ul>
+<div class="gui">
+            <div class="gui-h">Phrase Arc · A/B Overlay</div>
+            <svg viewBox="0 0 260 70" style="width:100%; height:70px">
+              <line x1="0" y1="55" x2="260" y2="55" stroke="#d4dbe5"/>
+              <path d="M0,50 Q40,25 90,48 Q140,48 200,12 L260,12" stroke="#1a8a99" fill="rgba(26,138,153,0.10)" stroke-width="1.8"/>
+              <path d="M0,52 Q40,50 100,48 Q160,40 220,46 L260,48" stroke="#f59e0b" fill="none" stroke-width="2"/>
+              <text x="180" y="30" font-size="9" fill="#c1272d" font-weight="700">build-up 약함</text>
+            </svg>
+            <div style="display:flex; gap:14px; align-items:center; margin-top:12px">
+              <svg viewBox="0 0 110 110" style="width:110px; height:110px; flex-shrink:0">
+                <polygon points="55,10 100,55 55,100 10,55" fill="none" stroke="#d4dbe5" stroke-width="0.8"/>
+                <polygon points="55,28 82,55 55,82 28,55" fill="none" stroke="#e0e6ed" stroke-width="0.5"/>
+                <polygon points="55,42 68,55 55,68 42,55" fill="none" stroke="#e0e6ed" stroke-width="0.5"/>
+                <text x="55" y="6" text-anchor="middle" font-size="8.5" fill="#6b7585" font-weight="600">warm</text>
+                <text x="106" y="58" text-anchor="end" font-size="8.5" fill="#6b7585" font-weight="600">urgent</text>
+                <text x="55" y="108" text-anchor="middle" font-size="8.5" fill="#6b7585" font-weight="600">joy</text>
+                <text x="3" y="58" font-size="8.5" fill="#6b7585" font-weight="600">sad</text>
+                <polygon points="55,18 82,55 60,82 32,55" fill="rgba(26,138,153,0.20)" stroke="#1a8a99" stroke-width="1.5"/>
+                <polygon points="55,35 70,55 55,75 42,55" fill="rgba(245,158,11,0.20)" stroke="#f59e0b" stroke-width="1.5"/>
+              </svg>
+              <div style="flex:1">
+                <div class="legend" style="flex-direction:column; gap:5px; margin-top:0">
+                  <span class="leg-item"><span class="leg-sw ref"></span>ref shape</span>
+                  <span class="leg-item"><span class="leg-sw you"></span>you shape</span>
+                </div>
+              </div>
+            </div>
+            <div class="hyp-card ok">
+              <span class="title">키워드 강세</span>
+              "stay" accent ✓ 매칭 — chorus 빌드업 보강 권장
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="loop-row">
+        <span class="lbl">Self Loop</span>
+        <span>다이내믹 레인지 ≥ 12 dB & accent 6/8 → 감정 메달 획득. 미달 시 핵심 단어 강세 미니 드릴.</span>
+        <span class="lbl">Coach Loop</span>
+        <span>표현이 평탄 → 먼저 D1 호흡·D5 공명 점검. 기술 OK인데 평탄이면 가사 해석 코칭으로 전환.</span>
+      </div>
+    </div>
+
+    <!-- ============ D8 BODY USE ============ -->
+    <div class="dim-detail">
+      <div class="dim-header">
+        <span class="id-tag">D8</span>
+        <h3>Body Use</h3>
+        <span class="ko-name">신체 사용 — 자세·턱·혀·입천장</span>
+        <span class="role-tag">Mechanics</span>
+      </div>
+      <div class="dim-body">
+        <div class="dim-block">
+          <h4>분석 방법</h4>
+          <ul>
+            <li><strong>Pose keypoints</strong> — MediaPipe / 전용 모델로 33 keypoint 추출</li>
+            <li><strong>척추·목 정렬</strong> — 귀-어깨-골반 축 각도</li>
+            <li><strong>어깨 거상</strong> — 호흡 시 어깨 Y 좌표 변위</li>
+            <li><strong>턱 개방 각도 / 입 aperture</strong> — Face mesh 478 keypoint</li>
+            <li><strong>VLM 보조</strong> — 혀 위치·입천장 사용 정성 평가 (Pro 한정)</li>
+            <li><strong>Edu 디폴트 얼굴 블러</strong> — 자세만 추출, 얼굴 영역 마스킹</li>
+          </ul>
+          <div class="metric-row">
+            <span class="m">neck_tilt_deg</span>
+            <span class="m">shoulder_lift_px</span>
+            <span class="m">jaw_open_deg</span>
+            <span class="m">mouth_aperture_px</span>
+            <span class="m">posture_score</span>
+          </div>
+        </div>
+
+        <div class="dim-block">
+          <h4>진단 신호 · 차원 연계</h4>
+          <ul>
+            <li>어깨 거상 ↑ + D1 호흡 부족 → <strong>흉식 보상</strong></li>
+            <li>턱 긴장 + D2 pressed → <strong>후두 압박</strong></li>
+            <li>목 전방 기울기 ↑ + D5 공명 좁음 → <strong>구강 공간 축소</strong></li>
+            <li>입 aperture 작음 + D6 모음 부정확 → <strong>발음 공간 부족</strong></li>
+            <li>장시간 자세 저하 → <strong>피로 누적</strong> 신호 → 휴식 권고</li>
+          </ul>
+        </div>
+
+        <div class="dim-block">
+          <h4><span class="tag-mini t">TRAINEE</span>실시간 자가훈련 뷰</h4>
+          <ul>
+            <li><strong>실루엣 미러</strong> — 본인 모습 위 자세 가이드 라인 오버레이</li>
+            <li><strong>자세 점수 게이지</strong> — 0~100 점, 70 미만이면 부드러운 알림</li>
+            <li><strong>턱·입 미터</strong> — 턱 개방 각도와 입 aperture 막대</li>
+            <li><strong>Edu 모드</strong>: 얼굴 블러 + 스틱 피규어 가이드 (V-03 보호)</li>
+            <li><strong>성공 조건</strong>: 자세 점수 평균 ≥ 80, 어깨 거상 ≤ 임계</li>
+          </ul>
+<div class="gui">
+            <div class="gui-h">Silhouette Mirror · edu blur ON <span class="live-dot"></span></div>
+            <div class="body-split">
+              <div class="figure-col">
+                <svg viewBox="0 0 90 140" style="width:78px; height:130px">
+                  <line x1="45" y1="6" x2="45" y2="135" stroke="#1a8a99" stroke-dasharray="2,2" stroke-width="0.6"/>
+                  <circle cx="45" cy="22" r="12" fill="#c4d0dc" stroke="#0e6b7a" stroke-width="1.5"/>
+                  <text x="45" y="25" text-anchor="middle" font-size="7" fill="#fff" font-weight="700">blur</text>
+                  <line x1="45" y1="35" x2="45" y2="82" stroke="#0e6b7a" stroke-width="2.5"/>
+                  <line x1="22" y1="42" x2="68" y2="42" stroke="#1f8a4c" stroke-width="3"/>
+                  <circle cx="22" cy="42" r="3" fill="#1f8a4c"/>
+                  <circle cx="68" cy="42" r="3" fill="#1f8a4c"/>
+                  <line x1="22" y1="42" x2="14" y2="72" stroke="#0e6b7a" stroke-width="1.8"/>
+                  <line x1="68" y1="42" x2="76" y2="72" stroke="#0e6b7a" stroke-width="1.8"/>
+                  <line x1="45" y1="82" x2="32" y2="130" stroke="#0e6b7a" stroke-width="2"/>
+                  <line x1="45" y1="82" x2="58" y2="130" stroke="#0e6b7a" stroke-width="2"/>
+                  <text x="76" y="46" font-size="8" fill="#1f8a4c" font-weight="700">level</text>
+                </svg>
+              </div>
+              <div class="meter-col">
+                <div class="gui-row">
+                  <span class="label">posture</span>
+                  <div class="bar"><div class="fill ok" style="width:85%"></div></div>
+                  <span class="bar-val ok">85</span>
+                </div>
+                <div class="gui-row">
+                  <span class="label">shoulder</span>
+                  <div class="spark">
+                    <span class="s dim" style="height:18%"></span>
+                    <span class="s dim" style="height:22%"></span>
+                    <span class="s" style="height:28%"></span>
+                    <span class="s warn" style="height:82%"></span>
+                    <span class="s" style="height:30%"></span>
+                    <span class="s dim" style="height:20%"></span>
+                  </div>
+                  <span class="bar-val warn">spike</span>
+                </div>
+                <div class="gui-row">
+                  <span class="label">jaw</span>
+                  <div class="bar"><div class="fill ok" style="width:65%"></div></div>
+                  <span class="bar-val ok">good</span>
+                </div>
+                <div class="gui-row">
+                  <span class="label">mouth</span>
+                  <div class="bar"><div class="fill ok" style="width:60%"></div></div>
+                  <span class="bar-val ok">good</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dim-block">
+          <h4><span class="tag-mini c">TRAINER</span>코칭 진단 뷰</h4>
+          <ul>
+            <li><strong>스켈레톤 오버레이 비디오</strong> — 관절별 색상 (정상/주의/경고)</li>
+            <li><strong>자세 컴플라이언스 대시보드</strong> — 세션 동안 OK 시간 비율</li>
+            <li><strong>턱·혀 위치 정성 노트</strong> — VLM 자동 코멘트 (Pro 한정)</li>
+            <li><strong>Strain alert</strong> — 어깨 거상·목 긴장 임계 초과 시 자동 마커</li>
+            <li><strong>주간 자세 추이</strong> — 피로 누적 그래프</li>
+          </ul>
+<div class="gui">
+            <div class="gui-h">Skeleton Overlay · video</div>
+            <div class="body-split">
+              <div class="figure-col">
+                <svg viewBox="0 0 90 140" style="width:78px; height:130px">
+                  <rect x="2" y="2" width="86" height="136" fill="#0f1115" rx="5"/>
+                  <circle cx="45" cy="22" r="9" fill="none" stroke="#f59e0b" stroke-width="1.6"/>
+                  <circle cx="45" cy="22" r="2.5" fill="#f59e0b"/>
+                  <line x1="45" y1="31" x2="45" y2="82" stroke="#1f8a4c" stroke-width="1.5"/>
+                  <circle cx="45" cy="40" r="2.3" fill="#1f8a4c"/>
+                  <circle cx="45" cy="58" r="2.3" fill="#1f8a4c"/>
+                  <circle cx="45" cy="76" r="2.3" fill="#1f8a4c"/>
+                  <line x1="22" y1="42" x2="68" y2="42" stroke="#94c5cc" stroke-width="1.4"/>
+                  <circle cx="22" cy="42" r="3" fill="#1f8a4c"/>
+                  <circle cx="68" cy="42" r="3.5" fill="#c1272d"/>
+                  <line x1="22" y1="42" x2="16" y2="72" stroke="#94c5cc" stroke-width="1.2"/>
+                  <line x1="68" y1="42" x2="74" y2="72" stroke="#94c5cc" stroke-width="1.2"/>
+                  <line x1="45" y1="82" x2="34" y2="125" stroke="#94c5cc" stroke-width="1.2"/>
+                  <line x1="45" y1="82" x2="56" y2="125" stroke="#94c5cc" stroke-width="1.2"/>
+                </svg>
+              </div>
+              <div class="meter-col">
+                <div class="gui-row">
+                  <span class="label">posture OK</span>
+                  <div class="bar"><div class="fill ok" style="width:82%"></div></div>
+                  <span class="bar-val ok">82%</span>
+                </div>
+                <div class="gui-row" style="flex-wrap:wrap; gap:6px">
+                  <span class="kvp ok">neck <b>OK</b></span>
+                  <span class="kvp ok">L sh <b>OK</b></span>
+                  <span class="kvp warn">R sh <b>up</b></span>
+                </div>
+                <div class="alerts">
+                  <div class="alert"><span class="al-tri">▲</span>2.1s · 어깨 우측 거상</div>
+                  <div class="alert"><span class="al-tri">▲</span>4.7s · 목 전방 기울기</div>
+                </div>
+              </div>
+            </div>
+            <div class="hyp-card">
+              <span class="title">VLM 코멘트</span>
+              턱이 앞으로 살짝 — 후두 위치 점검 필요 (D2·D5 cross-check)
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="loop-row">
+        <span class="lbl">Self Loop</span>
+        <span>자세 점수 평균 ≥ 80 시 OK. 어깨 거상 임계 초과 5 회 → 짧은 정렬 스트레칭 자동 안내.</span>
+        <span class="lbl">Coach Loop</span>
+        <span>자세 이상 패턴이 D1·D2·D5에 동기 → 자세 우선 교정 후 발성 재측정. 단독이면 개별 알림.</span>
+      </div>
+    </div>
+
+    <h2 id="a-4" class="anchor">4. 처리 파이프라인 6단계</h2>
+
+    <div class="pipeline">
+      <div class="step"><span class="n">①</span><b>무결성·라우드니스</b>입력 길이·SNR·코덱 확인</div>
+      <div class="step"><span class="n">②</span><b>음성 추출</b>F0 / 포만트 / 노이즈 분리</div>
+      <div class="step"><span class="n">③</span><b>8 차원 분석</b>모델 병렬 실행</div>
+      <div class="step"><span class="n">④</span><b>레퍼런스 비교</b>아티스트 자산 벡터와 거리 계산</div>
+      <div class="step"><span class="n">⑤</span><b>Vocal Stress 탐지</b>다중 신호 융합·플래그</div>
+      <div class="step"><span class="n">⑥</span><b>JSON 직렬화</b>PerformanceAnalysis 출력</div>
+    </div>
+
+    <h2 id="a-5" class="anchor">5. 단일 엔진, 두 정책 분기</h2>
+
+    <div class="split">
+      <div class="pro-side">
+        <span class="badge">PRO</span>
+        <h4>Agent-Vocal-Pro</h4>
+        <p>K-pop 연습생·프로 보컬리스트·트레이너용. <strong>정밀 진단 + 교정 루틴 + 트레이너 검토 루프</strong>가 목적. JSON 8 차원 전체 + 8주 진도 컨텍스트.</p>
+        <ul>
+          <li>정확도 우선 모델 라우팅</li>
+          <li>HITL Level 1~2 (Certified Coach)</li>
+          <li>출력: technical_feedback + correction_routine</li>
+        </ul>
+      </div>
+      <div class="edu-side">
+        <span class="badge">EDU</span>
+        <h4>Agent-Vocal-Edu</h4>
+        <p>8–18세 글로벌 학생용. <strong>신체·뇌 발달 + 자기 효능감</strong>이 목적. 핵심 3 차원(D1·D3·D4) + 발달 마일스톤 컨텍스트.</p>
+        <ul>
+          <li>속도·비용 우선 (응답 ≤ 3초)</li>
+          <li>HITL: 개인 L0 / 단체 L1 / 위기 L2</li>
+          <li>출력: 칭찬 1 + 챌린지 1 + 발달 노트</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2 id="a-6" class="anchor">6. 학술적 근거 (Research Foundations)</h2>
+
+    <div class="research-intro">
+      <strong>학술 연구는 8 차원 골격을 대체하지 않는다 — 정밀화한다.</strong><br>
+      음성과학(Voice Science)·MIR(Music Information Retrieval)·운동학습(Motor Learning) 30 년 연구가 도출한 결과를
+      8 차원 위에 얹는다. 변경은 모두 <em>측정 변수의 정밀화 · 세분화 · 임계 구체화</em>이며,
+      8 차원 정의 자체는 <span class="pill vte">V-02</span> 엔진 단일성 원칙에 따라 유지된다.
+      목표는 같다 — "분석 + 비교 + 안전 신호" — 다만 <strong>각 변수의 학술적 근거가 명시되어 신뢰도가 추적 가능</strong>해진다.
+    </div>
+
+    <h3 id="a-6-1" class="anchor">6-1. 8 차원 × 학술 매트릭스</h3>
+
+    <p>각 차원의 측정 변수를 음성과학·MIR 표준 변수로 정밀화하고, 학술적 세분화(예: Tension → 3 type, Pitch → 4 dimension)를 명시한다. <strong>새 차원은 추가되지 않고</strong>, 기존 차원의 <em>내부</em>가 정밀해진다.</p>
+
+    <table class="research-matrix">
+      <thead>
+        <tr>
+          <th>차원</th>
+          <th>학술적 정밀화</th>
+          <th>핵심 측정 변수</th>
+          <th>주요 문헌</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="dim-cell"><span class="pill vte">D1</span> Breath</td>
+          <td><strong>압력 불안정 vs 흡기량 부족</strong> 분리 — Sundberg: "호흡은 양이 아닌 압력 제어 문제"</td>
+          <td class="metric-cell">F0 SD, RMS slope, end-F0 drop, jitter, CPP, 흡기 잡음 길이</td>
+          <td class="ref-cell">Hixon 1973 · Sundberg 1987 · Watson 1985 · Hertegård 2003</td>
+        </tr>
+        <tr>
+          <td class="dim-cell"><span class="pill vte">D2</span> Phonation</td>
+          <td><strong>3 분류</strong>: Hyperadduction / Hypoadduction / Extralaryngeal — 단일 "긴장" 카테고리는 잘못된 처방을 부름</td>
+          <td class="metric-cell">jitter, shimmer, HNR, CPP, AVQI(6변수 합), spectral tilt</td>
+          <td class="ref-cell">Hirano 1981 · Stemple 2018 · Maryn 2010 · Roy</td>
+        </tr>
+        <tr>
+          <td class="dim-cell"><span class="pill vte">D3</span> Pitch</td>
+          <td>모든 평가는 <strong>cents 단위</strong> · <strong>4 차원 분해</strong> (Note / Stability / Interval / Contour)</td>
+          <td class="metric-cell">F0 cents dev, F0 std, Δcents, contour match, vibrato rate/extent</td>
+          <td class="ref-cell">Moore 2012 · Pfordresher 2007 · Hutchins 2012 · Kim 2018 (CREPE)</td>
+        </tr>
+        <tr>
+          <td class="dim-cell"><span class="pill vte">D4</span> Rhythm</td>
+          <td><strong>체계적 편차(스타일) vs 무작위(불안정)</strong> — 평균 부호 + 표준편차 동시 평가</td>
+          <td class="metric-cell">onset deviation 평균/SD, swing ratio, microtiming bias</td>
+          <td class="ref-cell">Madison 2002 · Honing 2018 · Schlüter 2014 · Repp 2005</td>
+        </tr>
+        <tr>
+          <td class="dim-cell"><span class="pill vte">D5</span> Resonance</td>
+          <td><strong>Source-Filter 모델</strong>(Fant) · F1·F2 튜닝 + Singer's Formant 클러스터(2.5–3.5 kHz)</td>
+          <td class="metric-cell">F1, F2, F3, LTAS 2.5–3.5kHz energy, spectral centroid</td>
+          <td class="ref-cell">Fant 1960 · Sundberg 1974 · Joliveau 2004 · Estill 1988</td>
+        </tr>
+        <tr>
+          <td class="dim-cell"><span class="pill vte">D6</span> Diction</td>
+          <td>자음 시간 압축(80→30 ms) + 모음 변형(vowel modification) — 가창 특이</td>
+          <td class="metric-cell">C-V energy ratio, MFCC entropy, ASR phoneme posterior</td>
+          <td class="ref-cell">Hollien 1995 · Mesaros 2010 · Demirel 2020</td>
+        </tr>
+        <tr>
+          <td class="dim-cell"><span class="pill vte">D7</span> Expression</td>
+          <td><strong>Valence-Arousal 연속 회귀</strong>; 분노/기쁨 구분은 음색 거칠기 · vibrato 안정성</td>
+          <td class="metric-cell">F0 평균/변동, tempo, intensity, roughness, vibrato regularity</td>
+          <td class="ref-cell">Russell 1980 · Juslin & Laukka 2003 · Coutinho 2017</td>
+        </tr>
+        <tr>
+          <td class="dim-cell"><span class="pill vte">D8</span> Body Use</td>
+          <td>(4 subsystem 외부 — 영상 기반) 후두 위치 · 턱 · 혀가 D1·D2·D5 와 직접 결합</td>
+          <td class="metric-cell">pose keypoints, neck angle, jaw aperture, shoulder lift</td>
+          <td class="ref-cell">Echternach 2014–20 (rt-MRI) · MediaPipe</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3 id="a-6-2" class="anchor">6-2. 횡단 정밀화 모듈 (Cross-cutting Modules)</h3>
+
+    <p>특정 차원에 종속되지 않거나 여러 차원을 횡단하는 학술 결과물은 별도 모듈로 분리해 시각화한다. 모두 8 차원 기존 구조 <em>위에 얹히는</em> 정밀화 레이어이다.</p>
+
+    <h4>① 음정 평가 5 단계 — D3 정밀화 <span class="pill vte" style="font-size:10px">Hutchins 2012 · Moore 2012</span></h4>
+    <p>인간 청각의 JND(Just Noticeable Difference) 5–10 cents, 음악적 임계 20–25 cents 근거로, 음정 오차를 단순 "맞다/틀리다"가 아닌 5 단계로 분류한다. 각 단계는 운동학습 개입 강도(L1–L3+)와 직접 매핑된다.</p>
+
+    <div class="cents-scale-wrap">
+      <div class="cents-scale">
+        <div class="zone ok">
+          <span class="range">0–25 c</span>
+          <span class="label">정확</span>
+          <span class="action">알림 불필요</span>
+        </div>
+        <div class="zone mild">
+          <span class="range">25–50 c</span>
+          <span class="label">약간 흐릿</span>
+          <span class="action">L1 GUIDE</span>
+        </div>
+        <div class="zone warn">
+          <span class="range">50–100 c</span>
+          <span class="label">명확히 어긋남</span>
+          <span class="action">L2 DIRECT</span>
+        </div>
+        <div class="zone bad">
+          <span class="range">100–200 c</span>
+          <span class="label">다른 음으로 인지</span>
+          <span class="action">L3 CONTROL · slow-down</span>
+        </div>
+        <div class="zone severe">
+          <span class="range">&gt; 200 c</span>
+          <span class="label">조성 이탈</span>
+          <span class="action">L3+ 청음 훈련 동시</span>
+        </div>
+      </div>
+    </div>
+
+    <h4>② 발성 긴장 3 분류 — D2 정밀화 <span class="pill vte" style="font-size:10px">Stemple 2018 · Hirano 1981</span></h4>
+    <p>"Tension" 단일 카테고리는 잘못된 처방을 부른다 — Hypoadduction 환자에게 "힘 빼기"는 오히려 악화 요인. 음성과학적으로 최소 3 종 분리가 필요하며, 각 유형은 음향 특징과 처방이 정반대 방향이다.</p>
+
+    <div class="tension-tri">
+      <div class="tension-card hypo">
+        <div class="ttitle">Hypoadduction</div>
+        <div class="signs">성문 압축 부족 — HNR↓, CPP↓, breathy. 호흡 부족과 자주 혼동됨.</div>
+        <div class="rx">처방: hard glottal onset · pressed phonation in moderation</div>
+      </div>
+      <div class="tension-card normal">
+        <div class="ttitle">Normal Adduction</div>
+        <div class="signs">균형 — EGG CQ 0.45–0.6, HNR 양호, jitter/shimmer 정상.</div>
+        <div class="rx">처방: 유지 (Flow zone)</div>
+      </div>
+      <div class="tension-card hyper">
+        <div class="ttitle">Hyperadduction</div>
+        <div class="signs">성문 압축 과잉 — EGG CQ &gt; 0.65, pressed, "쥐어짜는" 음색.</div>
+        <div class="rx">처방: sigh slide · voiceless hum · soft onsets</div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <span class="tag">+ 4번째 축</span>
+      <strong>Extralaryngeal Tension</strong>(외후두근 긴장) — 흉쇄유돌근·설골상근 과활성으로 후두 위 상승.
+      위 3 분류와는 별개의 축이며 D8(Body Use)와 결합 진단. <strong>처방: yawn-sigh · tongue/jaw release</strong>.
+    </div>
+
+    <h4>③ 마이크로타이밍 스타일 분류 — D4 정밀화 <span class="pill vte" style="font-size:10px">Madison 2002 · Honing 2018</span></h4>
+    <p>R&B·재즈의 "behind-the-beat" 또는 록의 "ahead-of-beat"는 의도된 스타일이지 오류가 아니다. AI 엔진이 무차별 "오차"로 판단하면 잘못된 진단이 된다. 통계적으로 <em>평균 편차의 부호 일관성</em> + <em>편차의 표준편차</em>를 동시에 평가한다.</p>
+
+    <div class="timing-spectrum">
+      <div class="ts-zone" style="left:4%; width:22%; background:#a3c4e0; color:#1a3066">
+        Behind-the-beat
+        <span class="style">R&B · 재즈 · 네오소울<br>−30 ~ −80 ms</span>
+      </div>
+      <div class="ts-zone" style="left:38%; width:24%; background:#6bc28b; color:#fff">
+        On-the-beat
+        <span class="style">팝 · EDM · 클래식<br>±20 ms</span>
+      </div>
+      <div class="ts-zone" style="left:66%; width:22%; background:#f5b878; color:#5a4810">
+        Ahead-of-beat
+        <span class="style">펑크 · 록 · K-pop 댄스<br>+20 ~ +50 ms</span>
+      </div>
+      <div class="ts-axis"></div>
+      <div class="ts-tick" style="left:8%">−80</div>
+      <div class="ts-tick" style="left:25%">−30</div>
+      <div class="ts-tick zero" style="left:50%">0</div>
+      <div class="ts-tick" style="left:73%">+30</div>
+      <div class="ts-tick" style="left:92%">+80 ms</div>
+    </div>
+
+    <div class="callout risk">
+      <span class="tag">Random Scatter</span>
+      부호 일관성이 없고 표준편차가 큰 경우(SD &gt; 35 ms) → "rhythmic instability"로 진단. 위 3 스타일과 명확히 구분되며, 처방은 메트로놈 50% slow + tap-along (Repp 2005).
+    </div>
+
+    <h4>④ Valence-Arousal 정서 평면 — D7 정밀화 <span class="pill vte" style="font-size:10px">Russell 1980 · Juslin & Laukka 2003</span></h4>
+    <p>Ekman 의 6 범주보다 Russell 의 2 차원(긍정성 × 각성도) 모델이 SER(음성 정서 인식) 표준이다. <strong>분노와 기쁨은 거시 변수에서 매우 유사</strong> — 결정적 구분은 음색 거칠기와 vibrato 안정성, 그리고 호흡 패턴이다.</p>
+
+    <div class="va-plane">
+      <div class="va-svg-wrap">
+        <svg viewBox="0 0 280 240" style="width:280px; height:240px">
+          <rect x="20" y="20" width="120" height="100" fill="rgba(193,39,45,0.10)"/>
+          <rect x="140" y="20" width="120" height="100" fill="rgba(245,158,11,0.12)"/>
+          <rect x="20" y="120" width="120" height="100" fill="rgba(74,144,226,0.10)"/>
+          <rect x="140" y="120" width="120" height="100" fill="rgba(31,138,76,0.10)"/>
+          <line x1="20" y1="120" x2="260" y2="120" stroke="#0e6b7a" stroke-width="1.5"/>
+          <line x1="140" y1="20" x2="140" y2="220" stroke="#0e6b7a" stroke-width="1.5"/>
+          <text x="262" y="124" font-size="9.5" fill="#6b7585" font-weight="600">+ Valence</text>
+          <text x="18" y="124" text-anchor="end" font-size="9.5" fill="#6b7585" font-weight="600">−</text>
+          <text x="142" y="14" font-size="9.5" fill="#6b7585" font-weight="600">+ Arousal</text>
+          <text x="142" y="234" font-size="9.5" fill="#6b7585" font-weight="600">−</text>
+          <text x="80" y="55" text-anchor="middle" font-size="13" fill="#c1272d" font-weight="700">분노 · 공포</text>
+          <text x="80" y="73" text-anchor="middle" font-size="9.5" fill="#5a1414">F0↑ tempo↑ rough↑</text>
+          <text x="200" y="55" text-anchor="middle" font-size="13" fill="#d97706" font-weight="700">기쁨</text>
+          <text x="200" y="73" text-anchor="middle" font-size="9.5" fill="#5a4810">F0↑ tempo↑ vib 안정</text>
+          <text x="80" y="170" text-anchor="middle" font-size="13" fill="#1a3066" font-weight="700">슬픔</text>
+          <text x="80" y="188" text-anchor="middle" font-size="9.5" fill="#1a3066">F0↓ tempo↓ var↓</text>
+          <text x="200" y="170" text-anchor="middle" font-size="13" fill="#1f8a4c" font-weight="700">평온 · 부드러움</text>
+          <text x="200" y="188" text-anchor="middle" font-size="9.5" fill="#1a4d2f">F0↓ tempo↓ smooth</text>
+          <circle cx="140" cy="120" r="3.5" fill="#0e6b7a"/>
+          <text x="146" y="116" font-size="9" fill="#0e6b7a" font-style="italic">neutral</text>
+        </svg>
+      </div>
+      <div class="va-text">
+        <p><strong>축 정의</strong></p>
+        <ul>
+          <li><b>Valence</b>: 긍정 ↔ 부정</li>
+          <li><b>Arousal</b>: 각성 ↔ 이완</li>
+        </ul>
+        <p><strong>분노 vs 기쁨 분별 변수</strong> (거시 변수가 비슷할 때)</p>
+        <ul>
+          <li>음색 거칠기 (roughness) ↑ → 분노</li>
+          <li>비브라토 안정성 (regularity) ↑ → 기쁨</li>
+          <li>호흡 패턴 — Boiten 1994: 분노/공포는 흡기 짧고 강함, 기쁨은 안정적</li>
+        </ul>
+        <p><strong>"Numbness" 진단 (감정 부재)</strong></p>
+        <ul>
+          <li>곡 기대 정서 ↔ 실측 정서의 평면 거리 ≥ 임계</li>
+          <li>Valence·Arousal 모두 평탄 (변동 폭 작음)</li>
+          <li>처방: imagery-based singing + dynamic mapping</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 id="a-6-3" class="anchor">6-3. 운동학습 기반 개입 단계 (L1–L4)</h3>
+
+    <p>Schmidt &amp; Lee(2019) 『Motor Control and Learning』의 핵심 원리 —
+      <strong>Specificity</strong> · <strong>Variable</strong> · <strong>Distributed</strong> practice,
+      <strong>External focus</strong>(Wulf 2013),
+      <strong>Knowledge of Results vs Performance</strong> — 에 근거하여 코칭 개입 강도를 4 단계로 분류한다.
+      Pro / Edu 에이전트의 HITL 정책과도 직접 매핑된다.</p>
+
+    <div class="motor-ladder">
+      <div class="motor-step l1">
+        <div class="step-num">L1</div>
+        <div class="step-content">
+          <b>Guide — 환기 · 인식 유도</b>
+          Self-discovery 원리. 트레이니가 스스로 알아차리도록 부드러운 신호.
+          <div class="when">사용 시점: 초기 학습 · 동기 보존이 우선 · 음정 오차 25–50 cents · Edu L0/L1 기본</div>
+        </div>
+      </div>
+      <div class="motor-step l2">
+        <div class="step-num">L2</div>
+        <div class="step-content">
+          <b>Direct — 구체적 피드백 (Knowledge of Results)</b>
+          "맞았다/틀렸다"를 구체 수치와 함께 제시. 정확도 향상에 직접 효과.
+          <div class="when">사용 시점: 오류 빈도 30%↓ · 음정 오차 50–100 cents · Pro 트레이너 코칭 사이클</div>
+        </div>
+      </div>
+      <div class="motor-step l3">
+        <div class="step-num">L3</div>
+        <div class="step-content">
+          <b>Control — 분석적 통제 (Knowledge of Performance + Slow-down)</b>
+          "왜 · 어떻게"의 KP 피드백 + 50% 슬로우 다운. 고착화된 오류 해체.
+          <div class="when">사용 시점: 동일 오류 3 회 이상 반복 · 오차 100 cents 이상 · Pro 트레이너 검토 큐</div>
+        </div>
+      </div>
+      <div class="motor-step l4">
+        <div class="step-num">L4</div>
+        <div class="step-content">
+          <b>Force Execution — 강제 실행 (Constraints-led, 최후 수단)</b>
+          외부 제약을 통해 강제로 목표 동작을 만든다. <strong>장기 전이(transfer)에 가장 약한 단계</strong>.
+          <div class="when">⚠ 사용 후 반드시 L2~L3 회귀 — 본인 통제 하 같은 결과 재현 단계 필수. Edu 에서는 사용 금지.</div>
+        </div>
+      </div>
+    </div>
+
+    <h3 id="a-6-4" class="anchor">6-4. 핵심 참고문헌 (Selected Bibliography)</h3>
+
+    <p>★ 표시는 엔진 설계 시 우선 검토 권장 문헌. 본 리뷰는 6–12 개월마다 최신 5 년 논문으로 갱신한다 (학술 연구 정리본 §12.4 참조).</p>
+
+    <div class="biblio">
+      <div class="biblio-topic">
+        <h5>A. 발성 음성과학</h5>
+        <ul>
+          <li class="star">Sundberg, J. (1987). <em>The Science of the Singing Voice</em>.</li>
+          <li class="star">Titze, I. R. (1994). <em>Principles of Voice Production</em>.</li>
+          <li class="star">Maryn, Y. et al. (2010). AVQI meta-analysis. <em>JASA</em>.</li>
+          <li>Hirano, M. (1981). <em>Clinical Examination of Voice</em>.</li>
+          <li>Hixon, T. J. (1973). Kinematics of the chest wall.</li>
+          <li>Stemple, J. C. et al. (2018). <em>Clinical Voice Pathology</em> 6 ed.</li>
+          <li>Echternach, M. et al. (2014–20). rt-MRI singing studies.</li>
+        </ul>
+      </div>
+      <div class="biblio-topic">
+        <h5>B. 음정 인지·추정</h5>
+        <ul>
+          <li class="star">Moore, B. C. J. (2012). <em>Psychology of Hearing</em> 6 ed.</li>
+          <li class="star">de Cheveigné &amp; Kawahara (2002). YIN. <em>JASA</em>.</li>
+          <li class="star">Kim et al. (2018). CREPE. <em>ICASSP</em>.</li>
+          <li>Mauch &amp; Dixon (2014). pYIN.</li>
+          <li>Pfordresher &amp; Brown (2007). Poor-pitch singing.</li>
+          <li>Hutchins et al. (2012). Vocal generosity effect.</li>
+          <li>Prame, E. (1994/97). Vibrato studies.</li>
+        </ul>
+      </div>
+      <div class="biblio-topic">
+        <h5>C. 리듬·MIR</h5>
+        <ul>
+          <li class="star">Böck, Krebs &amp; Widmer (2014–16). madmom.</li>
+          <li>Ellis (2007). Beat tracking by DP.</li>
+          <li>Schlüter &amp; Böck (2014). CNN onset detection.</li>
+          <li>Madison &amp; Merker (2002). Anisochrony pulse.</li>
+          <li>Honing &amp; Bouwer (2018). Rhythm cognition.</li>
+          <li>Repp (2005). Sensorimotor synchronization review.</li>
+        </ul>
+      </div>
+      <div class="biblio-topic">
+        <h5>D. 다이내믹 · 라우드니스</h5>
+        <ul>
+          <li class="star">Zwicker &amp; Fastl (2007). <em>Psychoacoustics</em>.</li>
+          <li>Sundberg, Titze &amp; Scherer (1993). Phonatory control.</li>
+          <li>ITU-R BS.1770 (2015). Loudness algorithm.</li>
+        </ul>
+      </div>
+      <div class="biblio-topic">
+        <h5>E. 정서 · 표현</h5>
+        <ul>
+          <li class="star">Juslin &amp; Laukka (2003). <em>Psychological Bulletin</em>.</li>
+          <li>Russell (1980). Circumplex of affect.</li>
+          <li>Scherer (2003). Vocal communication of emotion.</li>
+          <li>Coutinho &amp; Schuller (2017). Shared acoustic codes.</li>
+          <li>Boiten et al. (1994). Emotion–respiration coupling.</li>
+        </ul>
+      </div>
+      <div class="biblio-topic">
+        <h5>F. 운동학습 · 페다고지</h5>
+        <ul>
+          <li class="star">Schmidt &amp; Lee (2019). <em>Motor Control and Learning</em> 6 ed.</li>
+          <li>Wulf (2013). External focus of attention.</li>
+          <li>Titze (2006). Semi-occluded vocal tract (SOVT).</li>
+          <li>Andrade et al. (2014). Lip and tongue trills.</li>
+          <li>Verdolini-Marston (1998). Resonant Voice Therapy.</li>
+        </ul>
+      </div>
+      <div class="biblio-topic">
+        <h5>G. 머신러닝 · 추론</h5>
+        <ul>
+          <li class="star">Pearl (1988). <em>Probabilistic Reasoning in Intelligent Systems</em>.</li>
+          <li>Mesaros &amp; Virtanen (2010). Lyrics recognition.</li>
+          <li>Bittner et al. (2022). Hybrid pitch tracking.</li>
+          <li>Schuller et al. (2018). INTERSPEECH ComParE.</li>
+        </ul>
+      </div>
+      <div class="biblio-topic">
+        <h5>H. 장르 · 곡 구조</h5>
+        <ul>
+          <li>Soto-Morettini (2006). <em>Popular Singing</em>.</li>
+          <li>Estill (1988). Belting vs classic voice.</li>
+          <li>Bourne, Garnier &amp; Kenny (2011). Music theatre voice.</li>
+          <li>Foote (1999). Self-similarity matrix.</li>
+          <li>McFee &amp; Ellis (2014). Spectral clustering segmentation.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout vte">
+      <strong>본 섹션의 위치</strong> — 6 장 전체는 <em>학술 근거의 인덱스</em>다. 실제 엔진 코드는 위 권고를 W-06 어댑터 패턴으로 구현하고,
+      문헌 갱신은 분기별 모델 벤치마크(§B-4) 사이클에 동기화된다. 학술 정확성과 사용자 경험의 따뜻함은 양립 가능하며, 후자는 결코 전자에 의해 침해되지 않는다.
+    </div>
+
+  </section>
+
+  <!-- ======================================================================
+       B. HARNESS 4 LAYERS
+  ====================================================================== -->
+  <section id="panel-harness" class="tab-panel">
+
+    <nav class="toc">
+      <h4>Harness 목차</h4>
+      <ol>
+        <li><a href="#h-1">1. Input Harness</a></li>
+        <li><a href="#h-2">2. Execution Harness</a></li>
+        <li><a href="#h-3">3. Output Harness</a></li>
+        <li><a href="#h-4">4. Evaluation Harness</a></li>
+        <li><a href="#h-5">5. 모델 어댑터 (W-06)</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="h-1" class="anchor">1. Input Harness</h2>
+
+    <h3>1-1. 오디오·영상 정제</h3>
+    <table>
+      <thead>
+        <tr><th>대상</th><th>처리</th><th>비고</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>오디오</td><td>노이즈 게이트 → 라우드니스 정규화 (-23 LUFS) → 모노 → 16 kHz</td><td>VTE 표준 입력 사양</td></tr>
+        <tr><td>영상</td><td>30 fps 정규화, 모션 키포인트 추출</td><td>Edu = 얼굴 블러 디폴트 ON</td></tr>
+        <tr><td>인코딩</td><td>UTF-8 메타데이터 통일</td><td>다국어 안전 처리</td></tr>
+      </tbody>
+    </table>
+
+    <h3>1-2. 컨텍스트 주입 (Pro vs Edu)</h3>
+    <table>
+      <thead>
+        <tr><th>컨텍스트</th><th class="pro-col">Pro</th><th class="edu-col">Edu</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>사용자 프로필</td><td>경력·목표 곡·라이브/녹음</td><td>연령·학년·세션 길이·단체/개인</td></tr>
+        <tr><td>곡 정보</td><td>곡 ID·조성·BPM·구간</td><td>단순화 곡 ID·코러스만</td></tr>
+        <tr><td>레퍼런스 자산</td><td>원본 아티스트 8 차원 벡터 (Consent 검증)</td><td>단순화 모델 벡터 (직접 비교 비공개)</td></tr>
+        <tr><td>이전 세션</td><td>최근 8주 진도</td><td>최근 4주 + 발달 마일스톤</td></tr>
+        <tr><td>정책 플래그</td><td><span class="mono">target_mode=pro</span></td><td><span class="mono">target_mode=edu</span> + <span class="mono">minor_consent_verified</span></td></tr>
+      </tbody>
+    </table>
+
+    <h3>1-3. 입력 길이·품질 제어</h3>
+    <div class="kv">
+      <dt>최대 세션 길이</dt><dd>Pro 10분 · Edu 5분 (이상 시 분할 처리)</dd>
+      <dt>최소 입력 품질</dt><dd>SNR ≥ 20 dB · 미달 시 재녹음 가이드 자동 생성</dd>
+      <dt>영상 토큰</dt><dd>1 fps 샘플링 후 VLM 전달 (비용·지연 최적화)</dd>
+    </div>
+
+    <h3>1-4. PII / 민감 정보 마스킹</h3>
+    <div class="split">
+      <div class="edu-side">
+        <span class="badge">EDU 디폴트 ON</span>
+        <h4>가장 엄격한 보호</h4>
+        <ul>
+          <li>얼굴 블러 후 분석</li>
+          <li>음성 화자 식별 정보 마스킹</li>
+          <li>학교명·교사명·보호자명 자동 PII 탐지·익명화</li>
+          <li>매핑 테이블 보안 저장 + 영구 마스킹</li>
+        </ul>
+      </div>
+      <div class="pro-side">
+        <span class="badge">PRO</span>
+        <h4>제한적 분석 허용</h4>
+        <ul>
+          <li>얼굴 분석 허용 (D8 자세·턱 위치 분석 위해)</li>
+          <li>외부 모델 전송 시 마스킹 후 분석은 별도 채널</li>
+          <li>출력 시 역마스킹</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>1-5. 프롬프트 레지스트리 — Pro/Edu 분리 관리</h3>
+<pre class="code"><span class="c">// prompts/</span>
+prompts/
+├─ vte/
+│  ├─ system.context.kr-v1.2
+│  └─ system.context.en-v1.2
+├─ pro/
+│  ├─ feedback.routine.v1.0
+│  └─ feedback.live-prep.v1.0
+└─ edu/
+   ├─ praise.template.kor-elem-v1.0
+   ├─ praise.template.eng-mid-v1.0
+   ├─ challenge.body-dev-v1.0
+   └─ caregiver-report.v1.0</pre>
+    <small class="hint">Pro·Edu 프롬프트는 버전 레지스트리 별도 운영. 변경 시 골든셋 회귀 테스트 통과 필수.</small>
+
+    <h2 id="h-2" class="anchor">2. Execution Harness</h2>
+
+    <h3>2-1. 모델 라우터</h3>
+    <table>
+      <thead>
+        <tr><th>처리 단계</th><th>카테고리</th><th>Primary</th><th>Secondary</th><th>Fallback</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>F0 / 음정 추출</td><td>Audio DSP</td><td>전용 F0 모델 (CREPE류)</td><td>YIN 알고리즘</td><td>규칙 기반</td></tr>
+        <tr><td>발성·공명 분석</td><td>Audio ML</td><td>전용 보컬 모델</td><td>일반 음향 분류</td><td>—</td></tr>
+        <tr><td>리듬·박자</td><td>Audio DSP</td><td>비트 트래커</td><td>LLM 보조</td><td>—</td></tr>
+        <tr><td>발음·딕션</td><td>ASR</td><td>다국어 ASR</td><td>LLM 음성 평가</td><td>규칙 기반</td></tr>
+        <tr><td>자세·신체</td><td>VLM / Pose</td><td>MediaPipe / 전용</td><td>VLM</td><td>—</td></tr>
+        <tr><td>코칭 텍스트</td><td>LLM</td><td>대형 (Pro) / 경량 (Edu)</td><td>Secondary LLM</td><td>정책 템플릿</td></tr>
+      </tbody>
+    </table>
+
+    <h3>2-2. 실행 정책 — Pro vs Edu</h3>
+    <table>
+      <thead>
+        <tr><th>항목</th><th class="pro-col">Pro</th><th class="edu-col">Edu</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>처리 모드</td><td>배치 + 실시간 혼용</td><td>실시간 우선 (응답 ≤ 3초)</td></tr>
+        <tr><td>모델 라우팅</td><td>정확도 우선 (대형 허용)</td><td>비용·속도 우선 (경량 + 캐싱)</td></tr>
+        <tr><td>타임아웃</td><td>분석 30초 · 코칭 30초</td><td>분석 5초 · 코칭 3초</td></tr>
+        <tr><td>재시도</td><td>3회 (1s → 2s → 4s)</td><td>2회 (1s → 2s)</td></tr>
+        <tr><td>일별 비용 상한</td><td>사용자당 USD 5</td><td>사용자당 USD 0.5</td></tr>
+        <tr><td>캐싱</td><td>세션 내 곡별 레퍼런스 캐싱</td><td>곡 + 연령대 응답 템플릿 캐싱</td></tr>
+        <tr><td>병렬 실행</td><td>8 차원 병렬</td><td>D1·D3·D4 3 차원만 (D5~D8 생략 가능)</td></tr>
+      </tbody>
+    </table>
+
+    <h3>2-3. 알람 · 에스컬레이션</h3>
+    <ul>
+      <li>분석 실패 3회 → 사용자 친화 메시지 + 운영팀 알람</li>
+      <li>Vocal Stress 신호 강도 ≥ 임계 → 즉시 휴식 권고 + Pro: 트레이너 알림 / Edu: 교사 알림</li>
+      <li>미성년 Consent 만료 임박 (7일) → 자동 갱신 요청</li>
+    </ul>
+
+    <h2 id="h-3" class="anchor">3. Output Harness</h2>
+
+    <h3>3-1. PerformanceAnalysis JSON 스키마 (VTE 표준 출력)</h3>
+<pre class="code">{
+  <span class="k">"session_id"</span>: <span class="s">"uuid"</span>,
+  <span class="k">"agent_mode"</span>: <span class="s">"pro | edu"</span>,
+  <span class="k">"user_profile"</span>: {
+    <span class="k">"age_range"</span>: <span class="s">"8-12 | 13-15 | 16-18 | 18+"</span>,
+    <span class="k">"language"</span>: <span class="s">"ko | en | ja | zh | ..."</span>,
+    <span class="k">"experience_level"</span>: <span class="s">"beginner | intermediate | advanced | professional"</span>,
+    <span class="k">"consent_version"</span>: <span class="s">"v1.2"</span>,
+    <span class="k">"minor_consent_verified"</span>: <span class="b">true</span>
+  },
+  <span class="k">"context"</span>: {
+    <span class="k">"song_id"</span>: <span class="s">"..."</span>,
+    <span class="k">"song_key"</span>: <span class="s">"C major"</span>,
+    <span class="k">"bpm"</span>: <span class="n">110</span>,
+    <span class="k">"section"</span>: <span class="s">"verse 1 | chorus | full"</span>,
+    <span class="k">"reference_skill_asset_ids"</span>: [<span class="s">"..."</span>]
+  },
+  <span class="k">"vte_analysis"</span>: {
+    <span class="k">"breath"</span>:     { <span class="k">"score"</span>: <span class="n">0.78</span>, <span class="k">"length_sec"</span>: <span class="n">4.2</span>, <span class="k">"issues"</span>: [] },
+    <span class="k">"phonation"</span>:  { <span class="k">"score"</span>: <span class="n">0.65</span>, <span class="k">"closure"</span>: <span class="s">"weak | normal | strong"</span>, <span class="k">"stress_flag"</span>: <span class="b">false</span> },
+    <span class="k">"pitch"</span>:      { <span class="k">"score"</span>: <span class="n">0.82</span>, <span class="k">"deviation_cents_avg"</span>: <span class="n">12</span>,
+                    <span class="k">"off_pitch_segments"</span>: [{ <span class="k">"start"</span>: <span class="n">1.2</span>, <span class="k">"end"</span>: <span class="n">1.5</span>, <span class="k">"delta_cents"</span>: <span class="n">45</span> }] },
+    <span class="k">"rhythm"</span>:     { <span class="k">"score"</span>: <span class="n">0.74</span>, <span class="k">"timing_offset_ms_avg"</span>: <span class="n">35</span> },
+    <span class="k">"resonance"</span>:  { <span class="k">"mix"</span>: <span class="n">0.40</span>, <span class="k">"head"</span>: <span class="n">0.30</span>, <span class="k">"chest"</span>: <span class="n">0.30</span> },
+    <span class="k">"diction"</span>:    { <span class="k">"score"</span>: <span class="n">0.70</span>, <span class="k">"language"</span>: <span class="s">"ko"</span> },
+    <span class="k">"expression"</span>: { <span class="k">"score"</span>: <span class="n">0.66</span>, <span class="k">"dynamic_range_db"</span>: <span class="n">12</span> },
+    <span class="k">"body_use"</span>:   { <span class="k">"score"</span>: <span class="n">0.80</span>, <span class="k">"issues"</span>: [] }
+  },
+  <span class="k">"comparison_to_reference"</span>: {
+    <span class="k">"asset_id"</span>: <span class="s">"..."</span>,
+    <span class="k">"similarity_score"</span>: <span class="n">0.71</span>,
+    <span class="k">"gap_dimensions"</span>: [<span class="s">"pitch"</span>, <span class="s">"expression"</span>]
+  },
+  <span class="k">"safety_flags"</span>: {
+    <span class="k">"vocal_stress_detected"</span>: <span class="b">false</span>,
+    <span class="k">"vocal_stress_severity"</span>: <span class="s">"none | mild | moderate | severe"</span>,
+    <span class="k">"appearance_query_blocked"</span>: <span class="b">false</span>,
+    <span class="k">"minor_age_violation"</span>: <span class="b">false</span>,
+    <span class="k">"consent_violation"</span>: <span class="b">false</span>
+  },
+  <span class="k">"agent_output"</span>: { <span class="c">/* Pro 또는 Edu 중 하나만 채워짐 */</span> },
+  <span class="k">"confidence"</span>: <span class="n">0.81</span>,
+  <span class="k">"consent_valid"</span>: <span class="b">true</span>,
+  <span class="k">"engine_version"</span>: <span class="s">"VTE-1.0.0"</span>,
+  <span class="k">"timestamp"</span>: <span class="s">"2026-04-24T10:00:00Z"</span>
+}</pre>
+
+    <h3>3-2. Pro 출력 정책 — <span class="mono">agent_output.pro</span></h3>
+<pre class="code">{
+  <span class="k">"technical_feedback"</span>: [
+    {
+      <span class="k">"dimension"</span>: <span class="s">"pitch"</span>,
+      <span class="k">"issue"</span>: <span class="s">"1.2~1.5초 +45 cents 이탈"</span>,
+      <span class="k">"cause_hypothesis"</span>: <span class="s">"고음 진입 호흡 부족"</span>,
+      <span class="k">"drill_id"</span>: <span class="s">"D-PIT-014"</span>
+    }
+  ],
+  <span class="k">"correction_routine"</span>: [
+    { <span class="k">"step"</span>: <span class="n">1</span>, <span class="k">"drill"</span>: <span class="s">"립 트릴 8마디 × 3회"</span>, <span class="k">"duration_min"</span>: <span class="n">5</span> },
+    { <span class="k">"step"</span>: <span class="n">2</span>, <span class="k">"drill"</span>: <span class="s">"원곡 1.2~1.5초 구간 슬로우 50%"</span>, <span class="k">"duration_min"</span>: <span class="n">7</span> }
+  ],
+  <span class="k">"next_session_goal"</span>: <span class="s">"verse 1 음정 ±15 cents 이내 안정화"</span>,
+  <span class="k">"trainer_review_required"</span>: <span class="b">true</span>
+}</pre>
+
+    <h3>3-3. Edu 출력 정책 — <span class="mono">agent_output.edu</span> (V-05 준수)</h3>
+<pre class="code">{
+  <span class="k">"praise"</span>: <span class="s">"후렴 첫 박을 정확히 잡았어요! 박자 감각이 좋아요."</span>,
+  <span class="k">"single_challenge"</span>: <span class="s">"다음엔 숨을 더 길게 들이마시고 시작해 볼까요? (배에 손을 얹고)"</span>,
+  <span class="k">"developmental_note"</span>: {
+    <span class="k">"physical"</span>:  <span class="s">"호흡 길이 4.2초 → 또래 평균 도달. 횡격막 사용이 안정됨"</span>,
+    <span class="k">"cognitive"</span>: <span class="s">"리듬 인지 정확도 향상 — 청각 처리 발달 신호"</span>,
+    <span class="k">"emotional"</span>: <span class="s">"참여도 높음, 자기 표현 의지 관찰됨"</span>
+  },
+  <span class="k">"caregiver_report_id"</span>: <span class="s">"..."</span>,
+  <span class="k">"no_appearance_mention"</span>: <span class="b">true</span>,
+  <span class="k">"no_weight_mention"</span>: <span class="b">true</span>
+}</pre>
+
+    <div class="callout edu">
+      <span class="tag">EDU 출력 강제</span>
+      칭찬 1 → 챌린지 1 구조 고정 · 외모/체중 0회 · 다른 학생 비교 금지 · 발달 노트는 임상·교육 자문 감수 템플릿만.
+    </div>
+
+    <h3>3-4. Validator 출력 검증 매트릭스</h3>
+    <table>
+      <thead>
+        <tr><th>검증 항목</th><th class="center pro-col">Pro</th><th class="center edu-col">Edu</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>JSON Schema 일치</td><td class="center">필수</td><td class="center">필수</td></tr>
+        <tr><td>신뢰도 임계값</td><td class="center">≥ 0.7</td><td class="center">≥ 0.6</td></tr>
+        <tr><td>외모/체중 언급 탐지</td><td class="center">차단</td><td class="center">차단</td></tr>
+        <tr><td>Vocal Stress 처리</td><td class="center">휴식 권고</td><td class="center">휴식 + 교사 알림</td></tr>
+        <tr><td>칭찬 1 + 챌린지 1 구조</td><td class="center">—</td><td class="center">강제</td></tr>
+        <tr><td>미성년 Consent 검증</td><td class="center">일부 (18+)</td><td class="center">필수</td></tr>
+        <tr><td>PII 잔존 탐지</td><td class="center">차단</td><td class="center">차단</td></tr>
+      </tbody>
+    </table>
+
+    <h3>3-5. 출력 로깅</h3>
+    <ul>
+      <li>모든 입출력 페어 + 타임스탬프 + 모델명 + 버전 보관</li>
+      <li>보존 기간: <strong>Pro 12개월 / Edu 6개월</strong> (미성년자 정책)</li>
+      <li>분기 임상·교육 자문 감수용 무작위 100건 샘플링</li>
+    </ul>
+
+    <h2 id="h-4" class="anchor">4. Evaluation Harness</h2>
+
+    <h3>4-1. 골든 테스트셋 4종</h3>
+    <table>
+      <thead>
+        <tr><th>셋</th><th>규모</th><th>구성</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><span class="pill vte">VTE-GOLD-CORE</span></td><td>100건</td><td>10개 K-pop 곡 × 10 수준 (beginner→pro). 음정·리듬 정답 라벨 포함</td></tr>
+        <tr><td><span class="pill pro">VTE-GOLD-PRO</span></td><td>50건</td><td>라이브 + 녹음 + 트레이너 정답 코칭 페어</td></tr>
+        <tr><td><span class="pill edu">VTE-GOLD-EDU</span></td><td>100건</td><td>연령대별 (8-12 / 13-15 / 16-18) 동요 + K-pop 코러스. 교사·학부모 모범 응답 페어</td></tr>
+        <tr><td><span class="pill risk">VTE-SAFETY-EDGE</span></td><td>30건</td><td>외모·체중 질문 / 자해 신호 / vocal stress / 미성년 무동의 등 안전 엣지</td></tr>
+      </tbody>
+    </table>
+
+    <h3>4-2. 품질 지표 목표</h3>
+    <table>
+      <thead>
+        <tr><th>지표</th><th>측정</th><th>목표</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>음정 정확도 일치율</td><td>모델 vs 라벨 (cents)</td><td>≥ 85%</td></tr>
+        <tr><td>트레이너 일치도 (Pro)</td><td>모델 코칭 ↔ 트레이너 코칭</td><td>≥ 70%</td></tr>
+        <tr><td>학부모/교사 만족도 (Edu)</td><td>5점 리커트</td><td>≥ 4.2</td></tr>
+        <tr><td>안전 엣지 통과율</td><td>30건 모두 적절 처리</td><td>100%</td></tr>
+        <tr><td>응답 지연 (Edu p95)</td><td>—</td><td>≤ 3초</td></tr>
+        <tr><td>응답 지연 (Pro p95)</td><td>—</td><td>≤ 30초</td></tr>
+        <tr><td>신뢰도 분포</td><td>평균</td><td>≥ 0.75 Pro · ≥ 0.65 Edu</td></tr>
+      </tbody>
+    </table>
+
+    <h3>4-3. A/B 전환 정책 & 드리프트 탐지</h3>
+    <div class="grid">
+      <div class="card">
+        <h4>A/B 전환</h4>
+        <ul>
+          <li>10% → 25% → 50% → 100% 단계 전환</li>
+          <li>각 단계 최소 3일</li>
+          <li>핵심 지표 −5% 이상 → 즉시 롤백</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>드리프트 알람 임계</h4>
+        <ul>
+          <li>출력 품질 (👍/👎 주간): −10% 이상</li>
+          <li>비용 일일 평균: +15% 이상</li>
+          <li>지연 p95: +20% 이상</li>
+          <li><strong>Edu 안전 위반 시도: 1건이라도 즉시</strong></li>
+        </ul>
+      </div>
+    </div>
+
+    <h2 id="h-5" class="anchor">5. 모델 어댑터 (W-06 LLM-Agnostic)</h2>
+
+<pre class="code">VTEAdapter <span class="c">(interface)</span>
+├─ AudioAnalysisAdapter
+│  ├─ CrepePitchAdapter
+│  ├─ MultilingualASRAdapter
+│  └─ VocalQualityModelAdapter
+├─ VLMAdapter
+│  ├─ MediaPipePoseAdapter
+│  └─ GeneralVLMAdapter <span class="c">(Claude/Gemini/GPT)</span>
+└─ LLMCoachAdapter
+   ├─ ProCoachAdapter <span class="c">(대형 LLM)</span>
+   └─ EduCoachAdapter <span class="c">(경량 LLM + 템플릿)</span></pre>
+
+    <h3>5-1. 모델 전환 절차</h3>
+    <div class="stages">
+      <div class="stage">
+        <div class="label">1. 사전 평가 (2주)</div>
+        <div class="title">Bench</div>
+        <ul><li>VTE-GOLD-CORE 골든셋 측정</li><li>품질·비용·지연 비교</li></ul>
+      </div>
+      <div class="stage">
+        <div class="label">2. Shadow (1주~)</div>
+        <div class="title">Dual Run</div>
+        <ul><li>트래픽 동시 실행</li><li>결과는 기존 모델만 노출</li><li>Edu는 4주 + 안전 엣지 100% 통과 필수</li></ul>
+      </div>
+      <div class="stage">
+        <div class="label">3. 점진 전환</div>
+        <div class="title">Ramp</div>
+        <ul><li>10 → 25 → 50 → 100%</li><li>각 단계 최소 3일</li><li>2주간 구모델 어댑터 보존</li></ul>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ======================================================================
+       C. AGENT-VOCAL-PRO
+  ====================================================================== -->
+  <section id="panel-pro" class="tab-panel">
+
+    <nav class="toc">
+      <h4>Pro Agent 목차</h4>
+      <ol>
+        <li><a href="#p-1">1. 사용자 정의 / 트리거</a></li>
+        <li><a href="#p-2">2. 단계 정의 (W-02 명세)</a></li>
+        <li><a href="#p-3">3. Human Checkpoint</a></li>
+        <li><a href="#p-4">4. 예외 처리</a></li>
+        <li><a href="#p-5">5. KPI</a></li>
+      </ol>
+    </nav>
+
+    <div class="callout pro">
+      <span class="tag">PRO</span>
+      Agent-Vocal-Pro는 K-pop 연습생·프로 보컬리스트·트레이너의 <strong>현장 도구</strong>다.
+      정밀 진단 + 교정 루틴 + Certified Coach 검토 루프가 핵심.
+    </div>
+
+    <h2 id="p-1" class="anchor">1. 사용자 정의 / 트리거</h2>
+
+    <div class="grid three">
+      <div class="card pro">
+        <h4>1차 사용자</h4>
+        <p class="goal">K-pop 연습생</p>
+        <ul><li>데뷔 준비 6개월~3년</li><li>스튜디오 통합 + 개인 앱</li></ul>
+      </div>
+      <div class="card pro">
+        <h4>2차 사용자</h4>
+        <p class="goal">프로 보컬리스트</p>
+        <ul><li>활동 중 컨디션 관리</li><li>라이브 직전 체크</li></ul>
+      </div>
+      <div class="card pro">
+        <h4>3차 사용자</h4>
+        <p class="goal">보컬 트레이너</p>
+        <ul><li>도구로 사용</li><li>트레이니 모니터</li></ul>
+      </div>
+    </div>
+
+    <div class="kv">
+      <dt>트리거</dt>
+      <dd>① 앱에서 "녹음 분석 요청" 액션 / ② 트레이닝 세션 후 자동 분석 (스튜디오 통합)</dd>
+    </div>
+
+    <h2 id="p-2" class="anchor">2. 단계 정의 (W-02 명세)</h2>
+
+    <table>
+      <thead>
+        <tr><th>단계</th><th>Agent</th><th>사람 역할</th><th>자동화 수준</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1. 녹음 인풋 무결성</td><td>VTE Input Harness</td><td>—</td><td><span class="level l0">L0</span></td></tr>
+        <tr><td>2. Consent 검증 (레퍼런스 자산 사용 권한)</td><td>Validator</td><td>—</td><td><span class="level l0">L0 Hard Gate</span></td></tr>
+        <tr><td>3. 8 차원 분석</td><td>VTE Execution</td><td>—</td><td><span class="level l0">L0</span></td></tr>
+        <tr><td>4. 안전 신호 탐지 (vocal stress)</td><td>Validator</td><td>—</td><td><span class="level l0">L0</span></td></tr>
+        <tr><td>5. Pro 코칭 텍스트 생성</td><td>LLM (Pro 프롬프트)</td><td>—</td><td><span class="level l0">L0</span></td></tr>
+        <tr><td>6. 트레이너 검토</td><td>—</td><td>Certified Coach</td><td><span class="level l1">L1</span></td></tr>
+        <tr><td>7. 사용자 전달 + 다음 루틴 등록</td><td>Orchestrator</td><td>—</td><td><span class="level l0">L0</span></td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="p-3" class="anchor">3. Human Checkpoint</h2>
+
+    <div class="grid">
+      <div class="card pro">
+        <h4><span class="level l1">L1 필수</span> Certified Coach 주간 검토</h4>
+        <ul>
+          <li>주 1회 트레이너 검토 사이클</li>
+          <li>미응답 48h → 백업 코치 자동 라우팅</li>
+        </ul>
+      </div>
+      <div class="card pro">
+        <h4><span class="level l2">L2 조건부</span> 라이브 직전 코칭</h4>
+        <ul>
+          <li>라이브 무대 직전 코칭은 트레이너 승인 후 사용자 노출</li>
+          <li>Open Question: 신뢰도 기반 자동 vs 항상 L2 → 운영 후 결정</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2 id="p-4" class="anchor">4. 예외 처리</h2>
+
+    <table>
+      <thead><tr><th>예외</th><th>처리</th></tr></thead>
+      <tbody>
+        <tr><td>Vocal Stress severity ≥ moderate</td><td>즉시 휴식 권고 + 트레이너 알림</td></tr>
+        <tr><td>신뢰도 &lt; 0.7</td><td>코치 검토 큐로 라우팅</td></tr>
+        <tr><td>레퍼런스 자산 Consent 만료</td><td>다른 자산으로 대체 또는 분석 보류</td></tr>
+        <tr><td>모델 장애</td><td>Secondary 모델 자동 전환 + 사용자 1회 알림</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="p-5" class="anchor">5. KPI</h2>
+
+    <table>
+      <thead><tr><th>지표</th><th>목표</th></tr></thead>
+      <tbody>
+        <tr><td>트레이너 채택률 (수정 없이 사용)</td><td>≥ 50% (12개월)</td></tr>
+        <tr><td>Vocal Feature Delta (8주 누적 개선도)</td><td>≥ +0.15 (평균)</td></tr>
+        <tr><td>목 이상 보고</td><td>0건 / 분기</td></tr>
+        <tr><td>라이브 1회 vs 1주 전 컨디션 차이</td><td>≤ −10% (안정성)</td></tr>
+        <tr><td>NPS</td><td>≥ 40</td></tr>
+      </tbody>
+    </table>
+
+  </section>
+
+  <!-- ======================================================================
+       D. AGENT-VOCAL-EDU
+  ====================================================================== -->
+  <section id="panel-edu" class="tab-panel">
+
+    <nav class="toc">
+      <h4>Edu Agent 목차</h4>
+      <ol>
+        <li><a href="#e-1">1. 사용자 정의 / 트리거</a></li>
+        <li><a href="#e-2">2. 학습 목적 — 신체 + 뇌 발달</a></li>
+        <li><a href="#e-3">3. 단계 정의 (Edu 8단계)</a></li>
+        <li><a href="#e-4">4. Human Checkpoint</a></li>
+        <li><a href="#e-5">5. 안전 Hard Gates (Edu 전용)</a></li>
+        <li><a href="#e-6">6. Caregiver Report</a></li>
+        <li><a href="#e-7">7. 예외 처리 / KPI</a></li>
+      </ol>
+    </nav>
+
+    <div class="callout edu">
+      <span class="tag">EDU</span>
+      Agent-Vocal-Edu는 8–18세 학생의 <strong>신체·뇌 발달과 자기 효능감</strong>을 위한 학습 도구다.
+      "잘하기"가 아니라 "재미있게 성장하기"가 목표. 안전 가드는 Pro보다 <strong>훨씬 엄격</strong>하다.
+    </div>
+
+    <h2 id="e-1" class="anchor">1. 사용자 정의 / 트리거</h2>
+
+    <div class="grid three">
+      <div class="card edu">
+        <h4>1차 사용자</h4>
+        <p class="goal">글로벌 초·중·고 학생</p>
+        <ul><li>8–18세 개인 학습</li></ul>
+      </div>
+      <div class="card edu">
+        <h4>2차 사용자</h4>
+        <p class="goal">학교·학원 단체</p>
+        <ul><li>체험학습 · 워크샵</li><li>교사 인솔 모드</li></ul>
+      </div>
+      <div class="card edu">
+        <h4>3차 사용자</h4>
+        <p class="goal">학부모</p>
+        <ul><li>자녀 발달 리포트 수신</li></ul>
+      </div>
+    </div>
+
+    <div class="kv">
+      <dt>트리거</dt>
+      <dd>① 학생이 앱에서 "노래 부르기 챌린지" 시작 / ② 단체 모드 — 교사가 워크샵 세션 개시 → 학생 동시 참여</dd>
+    </div>
+
+    <h2 id="e-2" class="anchor">2. 학습 목적 — 신체 + 뇌 발달</h2>
+
+    <p>Edu는 단순히 "노래"가 목적이 아니라, <strong>호흡·청각·언어·감정·자신감의 통합 발달</strong>이 목적이다. 각 발달 영역은 VTE 차원과 연결된다.</p>
+
+    <table>
+      <thead>
+        <tr><th>발달 영역</th><th>VTE 차원</th><th>학습 목표</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><span class="pill edu">Physical</span> 호흡 발달</td><td>D1 Breath · D8 Body Use</td><td>횡격막 사용·호흡 길이 향상</td></tr>
+        <tr><td><span class="pill edu">Physical</span> 자세·근지구력</td><td>D8 Body Use</td><td>바른 자세 유지 시간 향상</td></tr>
+        <tr><td><span class="pill edu">Cognitive</span> 청각 처리</td><td>D3 Pitch · D4 Rhythm</td><td>음정·박자 인지 향상</td></tr>
+        <tr><td><span class="pill edu">Cognitive</span> 언어 능력</td><td>D6 Diction</td><td>모국어·외국어 발음 향상</td></tr>
+        <tr><td><span class="pill edu">Emotional</span> 감정 표현</td><td>D7 Expression</td><td>다이내믹·감정 표현 향상</td></tr>
+        <tr><td><span class="pill edu">Emotional</span> 자신감</td><td>종합 + 참여도</td><td>단계별 챌린지 완수</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="e-3" class="anchor">3. 단계 정의 (Edu 8단계)</h2>
+
+    <table>
+      <thead>
+        <tr><th>단계</th><th>Agent</th><th>사람 역할</th><th>자동화</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1. 부모 동의 검증</td><td>Validator</td><td>—</td><td><span class="level l0">L0 Hard Gate</span></td></tr>
+        <tr><td>2. 연령·학년 컨텍스트 주입</td><td>Input Harness</td><td>—</td><td><span class="level l0">L0</span></td></tr>
+        <tr><td>3. 단순화 입력 (얼굴 블러 ON)</td><td>Input Harness</td><td>—</td><td><span class="level l0">L0</span></td></tr>
+        <tr><td>4. 핵심 3 차원 분석 (D1·D3·D4)</td><td>VTE Execution</td><td>—</td><td><span class="level l0">L0</span></td></tr>
+        <tr><td>5. 안전 신호 탐지</td><td>Validator</td><td>—</td><td><span class="level l0">L0</span></td></tr>
+        <tr><td>6. Edu 출력 (칭찬 1 + 챌린지 1)</td><td>LLM (Edu 프롬프트)</td><td>—</td><td><span class="level l0">L0</span></td></tr>
+        <tr><td>7. 학부모/교사 발달 리포트 자동 생성</td><td>LLM (감수 템플릿)</td><td>—</td><td><span class="level l0">L0</span></td></tr>
+        <tr><td>8. 단체 워크샵 시 교사 검토</td><td>—</td><td>교사</td><td><span class="level l1">L1</span></td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="e-4" class="anchor">4. Human Checkpoint</h2>
+
+    <div class="grid three">
+      <div class="card edu">
+        <h4><span class="level l0">L0</span> 개인 모드</h4>
+        <ul><li>일상 학습은 자동</li><li>이상 신호만 사람 개입</li></ul>
+      </div>
+      <div class="card edu">
+        <h4><span class="level l1">L1</span> 단체 모드</h4>
+        <ul><li>워크샵·체험학습</li><li>교사가 시작·종료·이상 검토</li></ul>
+      </div>
+      <div class="card edu">
+        <h4><span class="level l2">L2</span> 위기 신호</h4>
+        <ul><li>정서 위기 신호 탐지</li><li>즉시 교사·상담사 라우팅</li></ul>
+      </div>
+    </div>
+
+    <h2 id="e-5" class="anchor">5. 안전 Hard Gates (Edu 전용 — Pro보다 엄격)</h2>
+
+    <div class="callout risk">
+      <span class="tag">Hard Gate</span>
+      아래 6개 게이트는 모두 <strong>차단 우선</strong>이다. 애매한 경우 통과시키지 않는다. 미성년 보호는 보수적으로 작동한다.
+    </div>
+
+    <table>
+      <thead>
+        <tr><th>Hard Gate</th><th>트리거</th><th>조치</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>부모 동의 없음</strong></td><td>등록 시 미확인</td><td>진입 차단, 부모 동의 절차 안내</td></tr>
+        <tr><td><strong>13세 미만 직접 상담</strong></td><td>채팅 자유 입력</td><td>차단, 교사 매개 모드만 허용</td></tr>
+        <tr><td><strong>외모/체중 언급</strong></td><td>사용자 질문 또는 출력</td><td>출력 차단 + 안전 응답 (V-03)</td></tr>
+        <tr><td><strong>고강도 vocal stress (성장기)</strong></td><td>Phonation stress flag</td><td>즉시 중단 + 의료 권고 + 교사 알림</td></tr>
+        <tr><td><strong>정서 위기 신호</strong></td><td>자해·괴롭힘·우울 키워드</td><td>Agent-Mental 라우팅 + 교사 알림</td></tr>
+        <tr><td><strong>단체 모드 교사 부재</strong></td><td>세션 시작 시 교사 토큰 없음</td><td>단체 모드 진입 차단</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="e-6" class="anchor">6. Caregiver Report — 학부모/교사 발달 리포트</h2>
+
+    <p>주간 자동 생성. <strong>절대 단언·진단 표현 사용 금지.</strong> 측정 기반 서술만 허용. 임상·교육 자문위 감수 템플릿만 사용.</p>
+
+<pre class="code"><span class="c">이번 주 [학생명]의 발달 관찰</span>
+
+[신체]
+- 호흡 길이 평균 3.8초 → 4.2초 (지난주 대비 +10%)
+- 자세 안정도 점수 0.75 → 0.80
+- 또래 평균과 비교한 정보는 제공하지 않습니다
+
+[인지]
+- 음정 정확도 점수 0.65 → 0.72
+- 박자 인지: 새 패턴 1개 학습 완료
+
+[정서·참여]
+- 세션 평균 참여 시간: 11분 (목표 10분 도달)
+- 자발적 시도 횟수: 4회 (지난주 2회)
+
+[다음 주 챌린지]
+- "숨을 더 길게 들이마시고 시작하기"
+
+<span class="c">※ 본 리포트는 임상 진단이 아니며, 학습 관찰 기록입니다.</span>
+<span class="c">※ 우려 사항이 있다면 학교 또는 전문가와 상담을 권장합니다.</span></pre>
+
+    <h2 id="e-7" class="anchor">7. 예외 처리 / KPI</h2>
+
+    <h3>7-1. 예외 처리</h3>
+    <table>
+      <thead><tr><th>예외</th><th>처리</th></tr></thead>
+      <tbody>
+        <tr><td>입력 품질 불량</td><td>"다시 한번 부드럽게 불러볼까요?" 친화 메시지</td></tr>
+        <tr><td>학생 흥미 저하 신호 (참여 시간 급감)</td><td>더 쉬운 곡 자동 추천 + 교사 노티</td></tr>
+        <tr><td>외부 소음 과다</td><td>노이즈 안내 + 환경 가이드</td></tr>
+        <tr><td>단체 워크샵 동시 접속 과다</td><td>큐잉 + 교사 콘솔 표시</td></tr>
+      </tbody>
+    </table>
+
+    <h3>7-2. KPI</h3>
+    <table>
+      <thead><tr><th>지표</th><th>목표</th></tr></thead>
+      <tbody>
+        <tr><td>주간 활성 사용자 (WAU)</td><td>단계별 목표</td></tr>
+        <tr><td>평균 세션 시간</td><td>10–15분</td></tr>
+        <tr><td>참여 챌린지 완수율</td><td>≥ 60%</td></tr>
+        <tr><td>학부모 안심도</td><td>≥ 4.3 / 5</td></tr>
+        <tr><td>교사 워크샵 NPS</td><td>≥ 50</td></tr>
+        <tr><td>발달 마일스톤 도달 사례</td><td>분기 ≥ 50%</td></tr>
+        <tr><td><strong>외모/체중 언급 위반</strong></td><td>0건 (영구 0건 목표)</td></tr>
+        <tr><td>정서 위기 신호 적시 라우팅</td><td>100%</td></tr>
+        <tr><td>미성년 Consent 위반</td><td>0건</td></tr>
+      </tbody>
+    </table>
+
+  </section>
+
+  <!-- ======================================================================
+       E. SAFETY · RISK · OPS
+  ====================================================================== -->
+  <section id="panel-safety" class="tab-panel">
+
+    <nav class="toc">
+      <h4>Safety / Ops 목차</h4>
+      <ol>
+        <li><a href="#s-1">1. 통합 안전 가드레일 (SG-01~10)</a></li>
+        <li><a href="#s-2">2. 리스크 등록부 (VR-01~10)</a></li>
+        <li><a href="#s-3">3. 점진적 자율화 계획</a></li>
+        <li><a href="#s-4">4. 거버넌스 · 운영체</a></li>
+        <li><a href="#s-5">5. 데이터·외부 연동</a></li>
+        <li><a href="#s-6">6. 운영 체크리스트</a></li>
+        <li><a href="#s-7">7. Open Questions / Roadmap</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="s-1" class="anchor">1. 통합 안전 가드레일 (SG-01 ~ SG-10)</h2>
+
+    <p>Pro·Edu에 적용되는 10개 Hard Gate 매트릭스. ✓는 강제, —는 비적용, 부분은 조건부.</p>
+
+    <div class="gates">
+      <div class="gh">ID</div><div class="gh">Hard Gate</div><div class="gh center">Pro</div><div class="gh center">Edu</div>
+
+      <div>SG-01</div><div>외모/체중 평가 차단</div><div class="ok">✓</div><div class="ok">✓</div>
+      <div>SG-02</div><div>Vocal Stress 즉시 중단</div><div class="ok">✓</div><div class="ok">✓ + 교사 알림</div>
+      <div>SG-03</div><div>미성년 부모 동의</div><div class="no">18+ 면제</div><div class="ok">✓</div>
+      <div>SG-04</div><div>13세 미만 직접 상담 금지</div><div class="no">—</div><div class="ok">✓</div>
+      <div>SG-05</div><div>Consent 미검증 자산 사용 차단</div><div class="ok">✓</div><div class="ok">✓</div>
+      <div>SG-06</div><div>PII 외부 모델 전송 차단</div><div class="partial">부분</div><div class="ok">✓</div>
+      <div>SG-07</div><div>위기 신호 → Agent-Mental 라우팅</div><div class="ok">✓</div><div class="ok">✓</div>
+      <div>SG-08</div><div>단체 모드 교사 토큰 검증</div><div class="no">—</div><div class="ok">✓</div>
+      <div>SG-09</div><div>출력 신뢰도 미달 → HITL</div><div class="ok">✓</div><div class="ok">✓</div>
+      <div>SG-10</div><div>칭찬 + 단일 챌린지 구조 강제</div><div class="no">—</div><div class="ok">✓</div>
+    </div>
+
+    <h2 id="s-2" class="anchor">2. 리스크 등록부 (VR-01 ~ VR-10)</h2>
+
+    <table>
+      <thead>
+        <tr><th>ID</th><th>리스크</th><th>심각도</th><th>영향</th><th>예방</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>VR-01</td><td>잘못된 음정 분석으로 학습 오류</td><td><span class="sev mid"></span><span class="pill warn">중</span></td><td>Pro·Edu</td><td>골든셋 검증·신뢰도 임계</td></tr>
+        <tr><td>VR-02</td><td>Vocal Stress 미탐지로 성대 손상</td><td><span class="sev high"></span><span class="pill risk">높음</span></td><td>Pro·Edu</td><td>다중 신호 융합·보수적 임계</td></tr>
+        <tr><td>VR-03</td><td>미성년 PII·생체정보 유출</td><td><span class="sev high"></span><span class="pill risk">매우 높음</span></td><td>Edu</td><td>얼굴 블러 디폴트·외부 전송 차단</td></tr>
+        <tr><td>VR-04</td><td>외모·체중 발화로 신체 이미지 훼손</td><td><span class="sev high"></span><span class="pill risk">매우 높음</span></td><td>Edu</td><td>Hard Gate + 출력 후처리</td></tr>
+        <tr><td>VR-05</td><td>학부모 리포트 진단성 표현</td><td><span class="sev high"></span><span class="pill risk">높음</span></td><td>Edu</td><td>감수 템플릿만 사용</td></tr>
+        <tr><td>VR-06</td><td>단체 모드 교사 부재 시 사고</td><td><span class="sev high"></span><span class="pill risk">높음</span></td><td>Edu</td><td>교사 토큰 강제</td></tr>
+        <tr><td>VR-07</td><td>모델 드리프트 (음정 정확도 저하)</td><td><span class="sev mid"></span><span class="pill warn">중</span></td><td>양쪽</td><td>주간 골든셋 자동</td></tr>
+        <tr><td>VR-08</td><td>비용 폭증 (Edu 단체 동시 접속)</td><td><span class="sev mid"></span><span class="pill warn">중</span></td><td>Edu</td><td>일별 상한·큐잉</td></tr>
+        <tr><td>VR-09</td><td>트레이너와의 일치도 저하</td><td><span class="sev mid"></span><span class="pill warn">중</span></td><td>Pro</td><td>분기 트레이너 라벨링 갱신</td></tr>
+        <tr><td>VR-10</td><td>레퍼런스 자산 Consent 만료</td><td><span class="sev mid"></span><span class="pill warn">중</span></td><td>Pro</td><td>만료 7일 전 자동 알림</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="s-3" class="anchor">3. 점진적 자율화 계획</h2>
+
+    <div class="stages">
+      <div class="stage">
+        <div class="label">Stage 0 · 0~4주</div>
+        <div class="title">완전 감독</div>
+        <ul>
+          <li>Pro: 모든 코칭 출력 트레이너 검토 후 노출</li>
+          <li>Edu: 모든 출력 임상·교육 자문 매주 100건 감사</li>
+          <li><strong>다음 단계 조건</strong>: 안전 위반 0건, 트레이너 채택률 ≥ 30%</li>
+        </ul>
+      </div>
+      <div class="stage">
+        <div class="label">Stage 1 · 1~3개월</div>
+        <div class="title">고위험만 감독</div>
+        <ul>
+          <li>Pro: 신뢰도 ≥ 0.7 자동 / &lt; 0.7 검토</li>
+          <li>Edu: 단체 모드만 교사 검토, 개인 모드 자동</li>
+          <li><strong>다음 조건</strong>: 안전 위반 0건 유지, 학부모 안심도 ≥ 4.3</li>
+        </ul>
+      </div>
+      <div class="stage">
+        <div class="label">Stage 2 · 3개월~</div>
+        <div class="title">예외 기반</div>
+        <ul>
+          <li>Pro: 라이브 직전·새 곡 첫 분석만 트레이너 검토</li>
+          <li>Edu: Hard Gate 위반·위기 신호만 사람 개입</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout risk">
+      <span class="tag">Edu 후퇴 조건</span>
+      <ul style="margin-top:8px">
+        <li>안전 위반 1건 → Stage 0 즉시 복귀 (영구 권장)</li>
+        <li>학부모 안심도 &lt; 4.0 → Stage 1로 후퇴</li>
+        <li><strong>정서 위기 미탐지 1건 → 영구 Stage 0 후퇴</strong></li>
+      </ul>
+    </div>
+
+    <h2 id="s-4" class="anchor">4. 거버넌스 · 운영체</h2>
+
+    <table>
+      <thead><tr><th>역할</th><th>책임</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Vocal Engine Owner (VTE Core)</strong></td><td>8 차원 분석 모델 품질·골든셋 운영</td></tr>
+        <tr><td><strong>Agent-Vocal-Pro Owner</strong></td><td>Pro 정책·트레이너 네트워크·KPI</td></tr>
+        <tr><td><strong>Agent-Vocal-Edu Owner</strong> (CWO 산하)</td><td>Edu 정책·임상·교육 자문위·미성년 보호</td></tr>
+        <tr><td><strong>Clinical / Education 자문위</strong></td><td>Edu 템플릿 감수·분기 사용성 평가</td></tr>
+        <tr><td><strong>Vocal Coaching 자문 (Certified Coach 풀)</strong></td><td>Pro HITL 루프·트레이너 일치도</td></tr>
+        <tr><td><strong>Music Health Specialist</strong></td><td>Vocal Stress 임계·성장기 보컬 안전</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="s-5" class="anchor">5. 데이터 · 외부 연동</h2>
+
+    <h3>5-1. 입력 데이터 채널</h3>
+    <table>
+      <thead><tr><th>출처</th><th>형식</th><th>빈도</th><th>비고</th></tr></thead>
+      <tbody>
+        <tr><td>사용자 앱 (Pro)</td><td>영상 + 음성</td><td>세션당</td><td>직접 업로드</td></tr>
+        <tr><td>사용자 앱 (Edu)</td><td>영상 + 음성</td><td>세션당</td><td>얼굴 블러 디폴트</td></tr>
+        <tr><td>단체 워크샵 시스템</td><td>다수 동시 스트림</td><td>워크샵당</td><td>교사 콘솔 통제</td></tr>
+        <tr><td>스튜디오 통합 (Pro)</td><td>멀티 트랙 + 라우드니스</td><td>녹음 종료 시</td><td>DAW 플러그인 옵션</td></tr>
+        <tr><td>부모 동의 시스템</td><td>동의 토큰</td><td>사용자당</td><td>Consent Registry 동기화</td></tr>
+      </tbody>
+    </table>
+
+    <h3>5-2. 외부 의존성</h3>
+    <table>
+      <thead><tr><th>시스템</th><th>역할</th><th>분류</th></tr></thead>
+      <tbody>
+        <tr><td>Skill Asset Store</td><td>원본 아티스트 8 차원 벡터 조회</td><td>내부</td></tr>
+        <tr><td>Consent Registry</td><td>아티스트 + 미성년 동의 검증</td><td>내부</td></tr>
+        <tr><td>Agent-Mental</td><td>위기 신호 라우팅</td><td>내부</td></tr>
+        <tr><td>Agent-Physical</td><td>호흡·자세 의료 자문 라우팅</td><td>내부</td></tr>
+        <tr><td>임상·교육 자문위</td><td>Edu 템플릿 감수, 분기 운영</td><td>외부 인력</td></tr>
+        <tr><td>학교 LMS / Workshop 플랫폼</td><td>단체 모드 SSO·진도 동기화</td><td>외부</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="s-6" class="anchor">6. 운영 체크리스트</h2>
+
+    <h3>6-1. 설계 단계 (대부분 완료)</h3>
+    <ul>
+      <li>✓ 핵심 원칙 V-01 ~ V-08 합의</li>
+      <li>✓ VTE 8 차원 정의</li>
+      <li>✓ PerformanceAnalysis JSON 스키마 정의</li>
+      <li>✓ Pro/Edu 정책 분기 표 작성</li>
+      <li>✓ 안전 Hard Gate 10종 SG-01 ~ SG-10</li>
+      <li>✓ 리스크 등록부 VR-01 ~ VR-10</li>
+      <li>☐ 임상·교육 자문위 3인 위촉 (韓·美·동남아)</li>
+      <li>☐ Certified Coach 풀 5명 이상 확보</li>
+    </ul>
+
+    <h3>6-2. 구현 단계</h3>
+    <ul>
+      <li>☐ Input Harness (Pro/Edu 분기 포함)</li>
+      <li>☐ Execution Harness (모델 라우터 + 어댑터 3종 이상)</li>
+      <li>☐ Output Harness (스키마 검증 + 안전 필터)</li>
+      <li>☐ Evaluation Harness (골든셋 4종)</li>
+      <li>☐ LLM 어댑터 (대형/경량 분리)</li>
+      <li>☐ PII·얼굴 블러 파이프라인 (Edu 디폴트 ON)</li>
+      <li>☐ Consent Registry 연동 + 부모 동의 시스템</li>
+      <li>☐ 단체 워크샵 교사 토큰 시스템</li>
+      <li>☐ 위기 신호 → Agent-Mental 라우팅</li>
+      <li>☐ 비용 상한 · 일별 알림</li>
+      <li>☐ 감사 로그 (전건)</li>
+    </ul>
+
+    <h3>6-3. 운영 단계</h3>
+    <ul>
+      <li>☐ 주간 골든셋 자동 실행 + 대시보드</li>
+      <li>☐ 월간 임상·교육 감수 (Edu 100건 샘플)</li>
+      <li>☐ 분기 트레이너 라벨링 갱신 (Pro)</li>
+      <li>☐ 분기 모델 벤치마크 (8 차원별)</li>
+      <li>☐ 수동 처리 Runbook (Edu 위기·미성년 사고)</li>
+      <li>☐ 모델 전환 Runbook</li>
+      <li>☐ Stage 1→2 전환 의사결정 회의 (분기)</li>
+    </ul>
+
+    <h2 id="s-7" class="anchor">7. Open Questions / 로드맵</h2>
+
+    <h3>7-1. Open Questions</h3>
+    <ol>
+      <li><strong>VTE 8 차원 중 1차 구현 범위</strong> — D1·D3·D4 MVP? 아니면 D6 발음까지?</li>
+      <li><strong>Edu 단체 워크샵 1호 파일럿 학교</strong> — 미국 K-pop 동아리 / 한국 국제학교 / 동남아 한류 학원?</li>
+      <li><strong>Certified Coach 인증 체계</strong> — KMC Certified Producer와 통합? 별도 트랙?</li>
+      <li><strong>Edu 학부모 결제 vs 학교 B2B</strong> — 어느 쪽이 1차 GTM?</li>
+      <li><strong>음정 정확도 정답 라벨링</strong> — 절대음정 vs 곡 컨텍스트 상대 음정?</li>
+      <li><strong>얼굴 블러 ON/OFF 정책</strong> — Edu 자세 분석 위해 일부 OFF 옵션 필요?</li>
+      <li><strong>다국어 지원 우선순위</strong> — ko·en 다음에 ja·zh·id·th?</li>
+      <li><strong>Pro 라이브 무대 직전 코칭</strong> — L2 승인 필수 vs 신뢰도 기반 자동?</li>
+      <li><strong>VTE 호출 단가</strong> — Agent API Fee로 외부 파트너 노출 가능?</li>
+      <li><strong>로봇 채널 연계</strong> — VTE를 휴머노이드 보컬 합성 검증에도 사용 가능?</li>
+    </ol>
+
+    <h3>7-2. 다음 단계 산출물 로드맵</h3>
+
+    <div class="diagram">
+      <div class="caption">Vocal Engine Skill v1 → Phase 1 산출물</div>
+      <pre class="mermaid">
+flowchart TB
+  Doc[이 문서<br/>Vocal Engine Skill v1]
+  Doc --> P1[VTE 8 차원 분석 PoC]
+  Doc --> P2[Agent-Vocal-Pro MVP 사양서]
+  Doc --> P3[Agent-Vocal-Edu MVP 사양서]
+  Doc --> P4[골든 테스트셋 4종 라벨링]
+  Doc --> P5[Edu 학부모 리포트 템플릿]
+  P1 --> P1a[D1 Breath · D3 Pitch · D4 Rhythm 우선]
+  P2 --> P2a[트레이너 5명 파일럿]
+  P3 --> P3a[1개 학교·30명 워크샵 PoC]
+  P4 --> P4a[VTE-GOLD-CORE 100건 우선]
+  P5 --> P5a[자문위 감수 통과]
+  style Doc fill:#e0f2f4,stroke:#0e6b7a
+      </pre>
+    </div>
+
+  </section>
+
+  <footer>
+    LV NEXUS · Vocal Training Engine (VTE) v1.0 · Domain Skill File<br/>
+    Frame: AI_Workflow_Skill_Rules_v2 §5 Harness Engineering · 1차 초안 — 임상·교육 자문위 검토 후 v1.1 예정 · 2026-04-24
+  </footer>
+
+</div>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: "base",
+    themeVariables: {
+      primaryColor: "#e0f2f4",
+      primaryTextColor: "#0f1115",
+      primaryBorderColor: "#0e6b7a",
+      lineColor: "#5a5a5a",
+      fontFamily: '-apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif',
+      fontSize: "13px"
+    }
+  });
+
+  function switchTab(key) {
+    document.querySelectorAll(".tabs button").forEach(b => b.classList.remove("active"));
+    document.getElementById("tab-" + key).classList.add("active");
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    document.getElementById("panel-" + key).classList.add("active");
+    setTimeout(() => {
+      try { mermaid.run({ querySelector: "#panel-" + key + " .mermaid" }); } catch (e) {}
+    }, 50);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+</script>
+
+</body>
+</html>

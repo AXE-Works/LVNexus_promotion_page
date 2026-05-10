@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LV NEXUS</title>
+<style>
+  :root {
+    --bg: #0b0d12;
+    --panel: #11141b;
+    --panel-2: #161a23;
+    --border: #232836;
+    --text: #e6e9ef;
+    --muted: #8a93a6;
+    --accent: #6ea8ff;
+    --accent-2: #8b7dff;
+    --danger: #ff6b6b;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo",
+                 "Pretendard", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+  }
+
+  /* ===== Lock screen (light · ivory) ===== */
+  #lock-screen {
+    position: fixed; inset: 0; z-index: 1000;
+    display: flex; align-items: center; justify-content: center;
+    background: #ffffff;
+    transition: opacity .35s ease, visibility .35s ease;
+  }
+  #lock-screen[data-hidden="true"] {
+    opacity: 0; visibility: hidden; pointer-events: none;
+  }
+  .lock-card {
+    width: min(440px, 92vw);
+    padding: 44px 40px 32px;
+    background: #ffffff;
+    border: 1px solid #ebe6da;
+    border-radius: 20px;
+    box-shadow:
+      0 1px 2px rgba(20, 20, 20, .04),
+      0 10px 24px rgba(20, 20, 20, .05),
+      0 28px 56px rgba(20, 20, 20, .04);
+    text-align: center;
+  }
+  .lock-icon {
+    width: 52px; height: 52px;
+    margin: 0 auto 18px;
+    display: grid; place-items: center;
+    background: #f5f1ea;
+    border-radius: 14px;
+    color: #1e293b;
+  }
+  .lock-icon svg { width: 22px; height: 22px; display: block; }
+  .lock-title {
+    margin: 0 0 6px;
+    font-size: 20px; font-weight: 700; letter-spacing: 0.4px;
+    color: #0f172a;
+  }
+  .lock-sub {
+    margin: 0 0 26px;
+    color: #64748b;
+    font-size: 13px; font-weight: 500;
+  }
+  .pass-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  .pass-cell {
+    width: 100%;
+    aspect-ratio: 1 / 1.1;
+    text-align: center;
+    font: 600 24px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    background: #fbfaf6;
+    border: 1.5px solid #e5e1d6;
+    border-radius: 12px;
+    color: #0f172a;
+    outline: none;
+    transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+  }
+  .pass-cell:focus {
+    border-color: #1e293b;
+    background: #ffffff;
+    box-shadow: 0 0 0 4px rgba(30, 41, 59, .08);
+  }
+  .pass-cell.filled {
+    border-color: #cbd5e1;
+    background: #ffffff;
+  }
+  .pass-grid.shake { animation: shake .42s cubic-bezier(.36,.07,.19,.97) both; }
+  .pass-grid.shake .pass-cell {
+    border-color: #dc2626;
+    background: #fef2f2;
+    color: #dc2626;
+    box-shadow: 0 0 0 4px rgba(220, 38, 38, .08);
+  }
+  @keyframes shake {
+    10%, 90% { transform: translateX(-1px); }
+    20%, 80% { transform: translateX(2px); }
+    30%, 50%, 70% { transform: translateX(-5px); }
+    40%, 60% { transform: translateX(5px); }
+  }
+  .unlock-btn {
+    margin-top: 22px;
+    width: 100%;
+    padding: 13px 16px;
+    background: #0f172a;
+    color: #ffffff;
+    border: 0;
+    border-radius: 12px;
+    font-weight: 600; font-size: 14px; letter-spacing: .3px;
+    cursor: pointer;
+    transition: background .15s ease, transform .08s ease, opacity .15s ease;
+  }
+  .unlock-btn:hover { background: #1e293b; }
+  .unlock-btn:active { transform: translateY(1px); }
+  .lock-hint {
+    margin-top: 16px;
+    color: #94a3b8;
+    font-size: 11px; font-weight: 500; letter-spacing: 0.3px;
+  }
+
+  /* ===== App (post-unlock) ===== */
+  body[data-locked="true"] #app { display: none; }
+
+  #app { display: flex; flex-direction: column; height: 100vh; }
+
+  header.brand {
+    display: flex; align-items: baseline; gap: 14px;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, #10131a, #0d1018);
+  }
+  .brand-name {
+    font-size: 16px; font-weight: 800; letter-spacing: 1.2px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .brand-sub { color: var(--muted); font-size: 12px; }
+
+  nav.tabs {
+    display: flex; gap: 6px;
+    padding: 8px 12px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+  }
+  .tab {
+    appearance: none;
+    display: inline-flex; flex-direction: column; align-items: flex-start;
+    padding: 8px 14px;
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid transparent;
+    border-radius: 8px;
+    cursor: pointer;
+    font: 600 13px/1.2 inherit;
+    transition: background .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .tab:hover { background: rgba(255,255,255,.03); color: var(--text); }
+  .tab[aria-selected="true"] {
+    background: rgba(110, 168, 255, .10);
+    color: var(--text);
+    border-color: rgba(110, 168, 255, .35);
+  }
+  .tab .tab-sub {
+    margin-top: 2px;
+    font-size: 10px; font-weight: 500;
+    color: var(--muted); letter-spacing: .3px;
+  }
+  .tab[aria-selected="true"] .tab-sub { color: var(--accent); }
+
+  .frame-wrap { flex: 1 1 auto; min-height: 0; background: #fff; }
+  iframe.doc {
+    width: 100%; height: 100%;
+    border: 0; display: block;
+    background: #fff;
+  }
+</style>
+</head>
+<body data-locked="true">
+
+  <!-- Lock screen -->
+  <div id="lock-screen" role="dialog" aria-modal="true" aria-labelledby="lock-title">
+    <div class="lock-card">
+      <div class="lock-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+          <path d="M8 11V8a4 4 0 0 1 8 0v3"></path>
+        </svg>
+      </div>
+      <h1 id="lock-title" class="lock-title">LV NEXUS</h1>
+      <p class="lock-sub">Enter passcode to continue</p>
+      <form id="pass-form" autocomplete="off" novalidate>
+        <div class="pass-grid" id="pass-grid">
+          <input class="pass-cell" type="password" inputmode="numeric" pattern="[0-9]"
+                 maxlength="1" autocomplete="one-time-code" aria-label="Digit 1">
+          <input class="pass-cell" type="password" inputmode="numeric" pattern="[0-9]"
+                 maxlength="1" autocomplete="one-time-code" aria-label="Digit 2">
+          <input class="pass-cell" type="password" inputmode="numeric" pattern="[0-9]"
+                 maxlength="1" autocomplete="one-time-code" aria-label="Digit 3">
+          <input class="pass-cell" type="password" inputmode="numeric" pattern="[0-9]"
+                 maxlength="1" autocomplete="one-time-code" aria-label="Digit 4">
+        </div>
+        <button type="submit" class="unlock-btn">Unlock</button>
+      </form>
+      <p class="lock-hint">4-digit passcode</p>
+    </div>
+  </div>
+
+  <!-- App -->
+  <div id="app">
+    <header class="brand">
+      <span class="brand-name">LV NEXUS</span>
+      <span class="brand-sub">Vocal Engine · Agent Plans</span>
+    </header>
+    <nav class="tabs" role="tablist" aria-label="Documents">
+      <button class="tab" role="tab" data-key="engine"
+              data-src="LV_NEXUS_Vocal_Engine_v1.html"
+              aria-selected="true" aria-controls="doc-frame" id="tab-engine">
+        Vocal Engine
+        <span class="tab-sub">VTE Engine Core · Harness</span>
+      </button>
+      <button class="tab" role="tab" data-key="pro"
+              data-src="LV_NEXUS_Agent_Vocal_Pro_Plan.html"
+              aria-selected="false" aria-controls="doc-frame" id="tab-pro" tabindex="-1">
+        Pro Plan
+        <span class="tab-sub">Agent-Vocal-Pro</span>
+      </button>
+      <button class="tab" role="tab" data-key="edu"
+              data-src="LV_NEXUS_Agent_Vocal_Edu_Plan.html"
+              aria-selected="false" aria-controls="doc-frame" id="tab-edu" tabindex="-1">
+        Edu Plan
+        <span class="tab-sub">Agent-Vocal-Edu</span>
+      </button>
+    </nav>
+    <div class="frame-wrap">
+      <iframe id="doc-frame" class="doc" title="LV NEXUS document" src="about:blank"></iframe>
+    </div>
+  </div>
+
+<script>
+(() => {
+  "use strict";
+
+  const PASSCODE = "0224";
+  const STORE_KEY = "lvnexus_unlocked";
+
+  const body = document.body;
+  const lockScreen = document.getElementById("lock-screen");
+  const passForm = document.getElementById("pass-form");
+  const passGrid = document.getElementById("pass-grid");
+  const passCells = Array.from(passGrid.querySelectorAll(".pass-cell"));
+  const tabs = Array.from(document.querySelectorAll(".tab"));
+  const frame = document.getElementById("doc-frame");
+  const validKeys = tabs.map(t => t.dataset.key);
+
+  function getPasscode() { return passCells.map(c => c.value).join(""); }
+  function clearPasscode(focusFirst) {
+    passCells.forEach(c => { c.value = ""; c.classList.remove("filled"); });
+    if (focusFirst) passCells[0].focus();
+  }
+
+  function initialTabKey() {
+    const h = (location.hash || "").replace(/^#/, "");
+    return validKeys.includes(h) ? h : "engine";
+  }
+
+  function activateTab(key, { focus = false } = {}) {
+    const target = tabs.find(t => t.dataset.key === key) || tabs[0];
+    tabs.forEach(t => {
+      const selected = t === target;
+      t.setAttribute("aria-selected", selected ? "true" : "false");
+      t.tabIndex = selected ? 0 : -1;
+    });
+    const src = target.dataset.src;
+    if (frame.getAttribute("src") !== src) frame.setAttribute("src", src);
+    if (location.hash.replace(/^#/, "") !== target.dataset.key) {
+      history.replaceState(null, "", "#" + target.dataset.key);
+    }
+    if (focus) target.focus();
+  }
+
+  function unlock() {
+    body.setAttribute("data-locked", "false");
+    lockScreen.setAttribute("data-hidden", "true");
+    try { sessionStorage.setItem(STORE_KEY, "1"); } catch (_) {}
+    activateTab(initialTabKey(), { focus: false });
+  }
+
+  function rejectInput() {
+    passGrid.classList.remove("shake");
+    void passGrid.offsetWidth;
+    passGrid.classList.add("shake");
+    setTimeout(() => clearPasscode(true), 420);
+  }
+
+  function tryUnlock() {
+    if (getPasscode() === PASSCODE) unlock();
+    else rejectInput();
+  }
+
+  passForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (getPasscode().length === 4) tryUnlock();
+  });
+
+  passCells.forEach((cell, i) => {
+    cell.addEventListener("input", () => {
+      cell.value = (cell.value.replace(/\D/g, "") || "").slice(-1);
+      if (cell.value) {
+        cell.classList.add("filled");
+        if (i < passCells.length - 1) passCells[i + 1].focus();
+        else if (getPasscode().length === 4) tryUnlock();
+      } else {
+        cell.classList.remove("filled");
+      }
+    });
+    cell.addEventListener("keydown", (e) => {
+      if (e.key === "Backspace" && !cell.value && i > 0) {
+        e.preventDefault();
+        const prev = passCells[i - 1];
+        prev.value = "";
+        prev.classList.remove("filled");
+        prev.focus();
+      } else if (e.key === "ArrowLeft" && i > 0) {
+        e.preventDefault();
+        passCells[i - 1].focus();
+      } else if (e.key === "ArrowRight" && i < passCells.length - 1) {
+        e.preventDefault();
+        passCells[i + 1].focus();
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        if (getPasscode().length === 4) tryUnlock();
+      }
+    });
+    cell.addEventListener("paste", (e) => {
+      e.preventDefault();
+      const text = (e.clipboardData || window.clipboardData).getData("text") || "";
+      const digits = text.replace(/\D/g, "").slice(0, passCells.length);
+      if (!digits) return;
+      digits.split("").forEach((d, idx) => {
+        passCells[idx].value = d;
+        passCells[idx].classList.add("filled");
+      });
+      const nextIdx = digits.length < passCells.length ? digits.length : passCells.length - 1;
+      passCells[nextIdx].focus();
+      if (digits.length === passCells.length) tryUnlock();
+    });
+    cell.addEventListener("focus", () => cell.select());
+  });
+
+  try {
+    if (sessionStorage.getItem(STORE_KEY) === "1") {
+      unlock();
+    } else {
+      setTimeout(() => passCells[0].focus(), 30);
+    }
+  } catch (_) {
+    setTimeout(() => passCells[0].focus(), 30);
+  }
+
+  tabs.forEach(t => {
+    t.addEventListener("click", () => activateTab(t.dataset.key));
+    t.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      e.preventDefault();
+      const idx = tabs.indexOf(t);
+      const dir = e.key === "ArrowLeft" ? -1 : 1;
+      const next = tabs[(idx + dir + tabs.length) % tabs.length];
+      activateTab(next.dataset.key, { focus: true });
+    });
+  });
+
+  window.addEventListener("hashchange", () => {
+    const k = (location.hash || "").replace(/^#/, "");
+    if (validKeys.includes(k) && body.getAttribute("data-locked") === "false") {
+      activateTab(k);
+    }
+  });
+})();
+</script>
+</body>
+</html>

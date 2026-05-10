@@ -1,0 +1,2742 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LV NEXUS — KMC-Based Product & Workflow Plan v5</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+  :root {
+    --bg: #ffffff;
+    --text: #1a1a1a;
+    --muted: #5a5a5a;
+    --border: #e5e5e5;
+    --soft: #f7f7f8;
+    --accent: #2563eb;
+    --accent-soft: #eff4ff;
+    --kmc: #b5195f;
+    --kmc-soft: #fce8f0;
+    --lv: #2563eb;
+    --lv-soft: #eff4ff;
+    --risk: #c1272d;
+    --risk-soft: #fdecec;
+    --ok: #1f8a4c;
+    --ok-soft: #e8f5ee;
+    --warn: #a35900;
+    --warn-soft: #fff3d6;
+    --wellness: #8b3a9f;
+    --wellness-soft: #f5ecf8;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Pretendard",
+      "Apple SD Gothic Neo", "Noto Sans KR", Roboto, sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+  }
+
+  .page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 48px 32px 120px;
+  }
+
+  header.cover {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 28px;
+    margin-bottom: 40px;
+  }
+  header.cover .eyebrow {
+    font-size: 12px; letter-spacing: 0.18em;
+    text-transform: uppercase; color: var(--muted);
+    margin-bottom: 10px;
+  }
+  header.cover h1 {
+    font-size: 34px;
+    margin: 0 0 8px 0;
+    letter-spacing: -0.02em;
+  }
+  header.cover p.sub {
+    margin: 0;
+    color: var(--muted);
+    font-size: 15px;
+  }
+  header.cover .meta {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    margin-top: 18px;
+  }
+  header.cover .meta span {
+    font-size: 12px;
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--muted);
+    background: var(--soft);
+  }
+
+  /* Thesis box */
+  .thesis {
+    background: linear-gradient(180deg, var(--soft) 0%, #fff 100%);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin: 24px 0 36px;
+  }
+  .thesis .lbl {
+    font-size: 11px; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .thesis h2 {
+    margin: 0 0 8px 0;
+    padding: 0;
+    border: 0;
+    font-size: 22px;
+    letter-spacing: -0.01em;
+  }
+  .thesis p { margin: 6px 0 0 0; font-size: 14.5px; }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 2px;
+    margin: 32px 0 36px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .tabs button {
+    background: transparent;
+    border: none;
+    padding: 12px 18px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    border-bottom: 2px solid transparent;
+    font-family: inherit;
+  }
+  .tabs button.active {
+    color: var(--text);
+    border-bottom-color: var(--accent);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  h2 {
+    font-size: 24px;
+    margin: 52px 0 14px;
+    padding-top: 8px;
+    border-top: 2px solid var(--text);
+    letter-spacing: -0.01em;
+  }
+  h2:first-of-type { margin-top: 0; }
+  h3 {
+    font-size: 18px;
+    margin: 36px 0 10px;
+    letter-spacing: -0.01em;
+  }
+  h4 {
+    font-size: 15px;
+    margin: 22px 0 8px;
+  }
+  p { margin: 0 0 14px 0; }
+
+  nav.toc {
+    background: var(--soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin-bottom: 36px;
+  }
+  nav.toc h4 {
+    margin: 0 0 10px 0;
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  nav.toc ol {
+    margin: 0; padding-left: 20px;
+    columns: 2; gap: 24px;
+  }
+  nav.toc li { margin-bottom: 4px; break-inside: avoid; }
+  nav.toc a {
+    color: var(--text);
+    text-decoration: none;
+    font-size: 13.5px;
+  }
+  nav.toc a:hover { color: var(--accent); }
+
+  .callout {
+    border-left: 3px solid var(--accent);
+    background: var(--accent-soft);
+    padding: 12px 16px;
+    border-radius: 0 6px 6px 0;
+    margin: 14px 0 18px;
+    font-size: 14px;
+  }
+  .callout.kmc { border-left-color: var(--kmc); background: var(--kmc-soft); }
+  .callout.lv { border-left-color: var(--lv); background: var(--lv-soft); }
+  .callout.risk { border-left-color: var(--risk); background: var(--risk-soft); }
+  .callout.ok { border-left-color: var(--ok); background: var(--ok-soft); }
+  .callout.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+  .callout.wellness { border-left-color: var(--wellness); background: var(--wellness-soft); }
+  .callout.quote {
+    font-style: italic;
+    border-left-color: var(--muted);
+    background: var(--soft);
+  }
+
+  .kv {
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    gap: 6px 18px;
+    padding: 14px 18px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--soft);
+    margin: 14px 0;
+    font-size: 14px;
+  }
+  .kv dt { color: var(--muted); font-weight: 500; }
+  .kv dd { margin: 0; color: var(--text); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    margin: 14px 0 22px;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  thead th {
+    background: var(--soft);
+    font-weight: 600;
+    border-bottom: 1px solid #c9c9c9;
+  }
+  tbody tr:hover { background: #fafafa; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+  .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .pill.kmc { background: var(--kmc-soft); color: var(--kmc); }
+  .pill.lv { background: var(--lv-soft); color: var(--lv); }
+  .pill.risk { background: var(--risk-soft); color: var(--risk); }
+  .pill.ok { background: var(--ok-soft); color: var(--ok); }
+  .pill.warn { background: var(--warn-soft); color: var(--warn); }
+  .pill.wellness { background: var(--wellness-soft); color: var(--wellness); }
+  .pill.sd { background: var(--lv-soft); color: var(--lv); }
+  .pill.op { background: #f1f1f3; color: #444; }
+  .pill.star { background: #fffae6; color: #8a5a00; border: 1px solid #eecb65; }
+  .pill.t1 { background: #e8f5ee; color: #1f8a4c; }
+  .pill.t2 { background: #eff4ff; color: var(--lv); }
+  .pill.t3 { background: #fff3d6; color: #a35900; }
+  .pill.wl { background: #f5ecf8; color: #8b3a9f; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin: 14px 0 22px;
+  }
+  .grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+  .card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    background: var(--bg);
+  }
+  .card.kmc { border-top: 3px solid var(--kmc); }
+  .card.lv { border-top: 3px solid var(--lv); }
+  .card.wellness { border-top: 3px solid var(--wellness); background: var(--wellness-soft); }
+  .card h4 {
+    margin-top: 0;
+    font-size: 14px;
+  }
+  .card .goal {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .card ul { margin: 6px 0 0 18px; padding: 0; font-size: 13px; }
+  .card li { margin-bottom: 4px; }
+
+  /* Mapping panel (KMC → LV) */
+  .mapping {
+    display: grid;
+    grid-template-columns: 1fr 40px 1fr;
+    align-items: stretch;
+    gap: 14px;
+    margin: 16px 0 22px;
+  }
+  .mapping .col {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .mapping .col.kmc {
+    border-left: 3px solid var(--kmc);
+    background: var(--kmc-soft);
+  }
+  .mapping .col.lv {
+    border-left: 3px solid var(--lv);
+    background: var(--lv-soft);
+  }
+  .mapping .col h4 {
+    margin: 0 0 8px 0;
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .mapping .arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    color: var(--muted);
+  }
+  .mapping ul { margin: 6px 0 0 18px; padding: 0; font-size: 13px; }
+  .mapping li { margin-bottom: 4px; }
+
+  /* Level / phase / diagram / checklist */
+  .level {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .level.l0 { background: #f0f0f0; color: #333; }
+  .level.l1 { background: #e6f0fd; color: var(--accent); }
+  .level.l2 { background: var(--warn-soft); color: var(--warn); }
+  .level.l3 { background: var(--risk-soft); color: var(--risk); }
+
+  .diagram {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    margin: 18px 0;
+    overflow-x: auto;
+  }
+  .diagram .caption {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .phases {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin: 14px 0 22px;
+  }
+  .phase {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 14px 12px;
+  }
+  .phase .label {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .phase .title {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .phase ul {
+    margin: 0;
+    padding-left: 16px;
+    font-size: 12.5px;
+  }
+  .phase li { margin-bottom: 3px; }
+
+  .checklist {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 4px 20px;
+    font-size: 13.5px;
+  }
+  .checklist div::before {
+    content: "☐";
+    display: inline-block;
+    width: 18px;
+    color: var(--muted);
+  }
+  .checklist div.done::before {
+    content: "☑";
+    color: var(--ok);
+  }
+
+  .metric {
+    display: inline-block;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin: 6px 8px 6px 0;
+    background: var(--soft);
+    min-width: 150px;
+  }
+  .metric .val {
+    font-size: 22px;
+    font-weight: 700;
+    display: block;
+  }
+  .metric .lbl {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* Track tabs inside section */
+  .tracks {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 14px 0;
+  }
+  .track {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .track.t1 { border-top: 3px solid #1f8a4c; }
+  .track.t2 { border-top: 3px solid var(--lv); }
+  .track.t3 { border-top: 3px solid #a35900; }
+  .track.wl { border-top: 3px solid var(--wellness); background: var(--wellness-soft); }
+  .track h4 {
+    margin: 0 0 6px 0;
+    font-size: 14px;
+  }
+  .track .sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .track ul { margin: 4px 0 0 18px; padding: 0; font-size: 12.5px; }
+  .track li { margin-bottom: 3px; }
+
+  /* Agent card */
+  .agent-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    border-left: 3px solid var(--lv);
+  }
+  .agent-card.wellness {
+    border-left-color: var(--wellness);
+    background: var(--wellness-soft);
+  }
+  .agent-card.t1 { border-left-color: #1f8a4c; }
+  .agent-card.t2 { border-left-color: var(--lv); }
+  .agent-card.t3 { border-left-color: #a35900; }
+  .agent-card h4 {
+    margin: 0 0 6px 0;
+    font-size: 14px;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .agent-card .purpose {
+    font-size: 12.5px;
+    color: var(--muted);
+    font-style: italic;
+    margin-bottom: 10px;
+  }
+  .agent-card dl.mini {
+    display: grid;
+    grid-template-columns: 72px 1fr;
+    gap: 4px 10px;
+    margin: 0;
+    font-size: 12.5px;
+  }
+  .agent-card dl.mini dt { color: var(--muted); }
+  .agent-card dl.mini dd { margin: 0; }
+  .agent-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 14px 0;
+  }
+
+  .chiplist {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 6px 0;
+  }
+  .chip {
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--soft);
+    border: 1px solid var(--border);
+  }
+  .chip.t1 { background: #e8f5ee; border-color: #c7e5d0; }
+  .chip.t2 { background: var(--lv-soft); border-color: #c7d9f4; }
+  .chip.t3 { background: #fff3d6; border-color: #edcf8f; }
+  .chip.wl { background: var(--wellness-soft); border-color: #d3b8d9; }
+
+  /* Agent Map Visualization */
+  .agent-map {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    background: var(--bg);
+    margin: 18px 0 22px;
+  }
+  .agent-map .orch-row {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 0;
+  }
+  .agent-map .orch-box {
+    background: var(--lv-soft);
+    border: 2px solid var(--lv);
+    border-radius: 10px;
+    padding: 14px 28px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 14px;
+    min-width: 280px;
+  }
+  .agent-map .orch-box .sub {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 500;
+    margin-top: 4px;
+    letter-spacing: 0.04em;
+  }
+  .agent-map .stem {
+    width: 2px;
+    height: 22px;
+    background: var(--muted);
+    margin: 0 auto;
+  }
+  .agent-map .branch {
+    height: 22px;
+    border-left: 2px solid var(--muted);
+    border-bottom: 2px solid var(--muted);
+    border-right: 2px solid var(--muted);
+    border-radius: 0 0 8px 8px;
+    border-top: 0;
+    margin: 0 18px;
+  }
+  .agent-map .stems4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .agent-map .stems4 .stem {
+    height: 18px;
+    margin: 0 auto;
+  }
+  .agent-map .columns {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .agent-map .col {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+  }
+  .agent-map .col header {
+    padding: 10px 14px 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .agent-map .col header .label {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+  .agent-map .col header .name {
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .agent-map .col header .src {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .agent-map .col .body {
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+  }
+  .agent-map .col .agent {
+    font-size: 12.5px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: var(--soft);
+    border: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .agent-map .col .agent .num {
+    font-size: 10.5px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .agent-map .col .agent.star {
+    background: #fffae6;
+    border-color: #eecb65;
+    font-weight: 700;
+  }
+
+  .agent-map .t1-col header { background: #e8f5ee; }
+  .agent-map .t1-col header .name { color: #1f8a4c; }
+  .agent-map .t1-col .agent { background: #f4faf6; border-color: #c7e5d0; }
+
+  .agent-map .t2-col header { background: var(--lv-soft); }
+  .agent-map .t2-col header .name { color: var(--lv); }
+  .agent-map .t2-col .agent { background: #f6f9ff; border-color: #c7d9f4; }
+
+  .agent-map .t3-col header { background: #fff3d6; }
+  .agent-map .t3-col header .name { color: #a35900; }
+  .agent-map .t3-col .agent { background: #fffaeb; border-color: #edcf8f; }
+
+  .agent-map .wl-col header { background: var(--wellness-soft); }
+  .agent-map .wl-col header .name { color: var(--wellness); }
+  .agent-map .wl-col .agent { background: #faf3fc; border-color: #d3b8d9; }
+  .agent-map .wl-col .agent.star { background: #fffae6; border-color: #eecb65; color: #6a2a82; }
+
+  .agent-map .legend {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--border);
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .agent-map .legend .item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .agent-map .legend .swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    border: 1px solid var(--border);
+  }
+  .agent-map .legend .swatch.t1 { background: #e8f5ee; }
+  .agent-map .legend .swatch.t2 { background: var(--lv-soft); }
+  .agent-map .legend .swatch.t3 { background: #fff3d6; }
+  .agent-map .legend .swatch.wl { background: var(--wellness-soft); }
+
+  @media (max-width: 900px) {
+    .agent-map .columns,
+    .agent-map .stems4 { grid-template-columns: 1fr 1fr; }
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  footer {
+    margin-top: 80px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .mono {
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 12.5px;
+  }
+  small.hint {
+    color: var(--muted);
+    font-size: 12px;
+    display: block;
+    margin-top: -8px;
+    margin-bottom: 14px;
+  }
+  .anchor { scroll-margin-top: 20px; }
+
+  @media (max-width: 900px) {
+    .grid, .two-col, .agent-grid, .mapping { grid-template-columns: 1fr; }
+    .grid.cols-3, .grid.cols-4 { grid-template-columns: 1fr 1fr; }
+    .phases, .tracks { grid-template-columns: 1fr 1fr; }
+    .checklist { grid-template-columns: 1fr; }
+    nav.toc ol { columns: 1; }
+    .kv { grid-template-columns: 1fr; }
+    .tabs button { padding: 10px 12px; font-size: 13px; }
+    .mapping .arrow { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ============ COVER ============ -->
+  <header class="cover">
+    <div class="eyebrow">LV NEXUS · Planning Document v5.0 · KMC-Based Architecture</div>
+    <h1>LV NEXUS = KMC BM × AI-Native Skill Agents</h1>
+    <p class="sub">
+      v5는 <strong>KMC 비즈니스 모델을 Foundation</strong>으로 삼고, 그 구조 위에 LV NEXUS의
+      <strong>다수 아티스트 스킬 자산 · AI 에이전트 · 3채널(교육·엔터·로봇) · Wellness Layer</strong>를 얹어
+      Product와 Workflow를 전면 재구성한 문서다.
+    </p>
+    <div class="meta">
+      <span>Date · 2026-04-24</span>
+      <span>Version · v5.0</span>
+      <span>Foundation · KMC (The Blueprint of K-POP Master Certification)</span>
+      <span>Extension · LV NEXUS Skill Agents × 3 Channels</span>
+    </div>
+  </header>
+
+  <!-- Thesis -->
+  <div class="thesis">
+    <div class="lbl">Thesis</div>
+    <h2>KMC는 "한 명의 35년 마스터 IP"를 OS로 만들었다. LV NEXUS는 같은 프레임을 "다수 아티스트 스킬 자산 + AI 에이전트 + 3채널"로 확장한다.</h2>
+    <p>
+      KMC의 <strong>Standardization · Certification · Exportation</strong> 3대 가치,
+      <strong>미네르바 마이크로 모델</strong>, <strong>3트랙 커리큘럼</strong>, <strong>Franchise OS</strong>,
+      <strong>전 생애주기 수익 구조</strong>를 그대로 차용한다.
+      LV NEXUS 고유 확장은 <span class="pill wellness">Wellness Layer</span> ·
+      <span class="pill lv">Multi-Artist IP Pool</span> ·
+      <span class="pill lv">AI Agent Orchestration</span> ·
+      <span class="pill lv">3-Channel Export (교육·엔터·로봇)</span> 네 가지다.
+    </p>
+  </div>
+
+  <!-- ============ TABS ============ -->
+  <div class="tabs" role="tablist">
+    <button id="tab-foundation" class="active" onclick="switchTab('foundation')">A. Foundation (KMC BM)</button>
+    <button id="tab-product" onclick="switchTab('product')">B. Product (KMC 기반)</button>
+    <button id="tab-workflow" onclick="switchTab('workflow')">C. Workflow (KMC 기반)</button>
+    <button id="tab-agents" onclick="switchTab('agents')">D. Skill Agents (3트랙 매핑)</button>
+    <button id="tab-shared" onclick="switchTab('shared')">E. 통합 로드맵 / OQ</button>
+  </div>
+
+  <!-- ======================================================================
+       TAB A: FOUNDATION — KMC BM
+  ====================================================================== -->
+  <section id="panel-foundation" class="tab-panel active">
+
+    <nav class="toc">
+      <h4>Foundation 목차</h4>
+      <ol>
+        <li><a href="#f-0">0. KMC 본질 한 장</a></li>
+        <li><a href="#f-1">1. KMC 3대 핵심 가치</a></li>
+        <li><a href="#f-2">2. The Master IP</a></li>
+        <li><a href="#f-3">3. Platform Architecture</a></li>
+        <li><a href="#f-4">4. 커리큘럼 3트랙 + 운영 8주</a></li>
+        <li><a href="#f-5">5. 수익 모델 I & II</a></li>
+        <li><a href="#f-6">6. Franchise OS (Asset-Light)</a></li>
+        <li><a href="#f-7">7. 확장 3단계</a></li>
+        <li><a href="#f-8">8. 타겟 시장 3권역</a></li>
+        <li><a href="#f-9">9. Value-Chain & MusicCow</a></li>
+        <li><a href="#f-10">10. KMC → LV NEXUS 전체 매핑</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="f-0" class="anchor">0. KMC 본질 한 장</h2>
+    <div class="callout kmc">
+      <strong>KMC</strong> = 35년 경력 K-POP 프로듀서/제작자의 노하우를 <strong>"K-POP 제작 OS"</strong>로 패키징하여
+      전 세계에 이식·수출하는 <strong>지식 기반 엔터테인먼트 인프라 플랫폼</strong>
+    </div>
+
+    <div class="diagram">
+      <div class="caption">KMC BM 핵심 구조 한눈에</div>
+      <pre class="mermaid">
+flowchart TB
+  IP["35년 마스터 IP<br/>(Master Producer)"] --> OS["K-POP 제작 OS<br/>(디지털 매뉴얼)"]
+  OS --> V1["Standardization<br/>표준화"]
+  OS --> V2["Certification<br/>인증"]
+  OS --> V3["Exportation<br/>수출"]
+  V1 --> PA["Platform Architecture<br/>No Campus · 7 City · LMS + 인증"]
+  V2 --> PA
+  V3 --> PA
+  PA --> RM1["Revenue I<br/>참가비 · 라이선싱 · 컨설팅"]
+  PA --> RM2["Revenue II<br/>Foundation · Financial · HR · Value-up"]
+  RM1 --> FR["Franchise OS<br/>HW 현지 / SW KMC"]
+  RM2 --> FR
+  FR --> GM["Global Expansion<br/>동남아 · 중동 · 중화권"]
+  style IP fill:#fce8f0,stroke:#b5195f
+  style OS fill:#fce8f0,stroke:#b5195f
+  style GM fill:#fce8f0,stroke:#b5195f
+      </pre>
+    </div>
+
+    <h2 id="f-1" class="anchor">1. KMC 3대 핵심 가치</h2>
+    <div class="diagram">
+      <div class="caption">Standardization → Certification → Exportation</div>
+      <pre class="mermaid">
+flowchart LR
+  S["Standardization<br/>(표준화)<br/><br/>보컬·댄스·기획 체계의<br/>디지털 매뉴얼화"]
+  C["Certification<br/>(인증)<br/><br/>KMC Certified Producer<br/>글로벌 자격 부여"]
+  E["Exportation<br/>(수출)<br/><br/>현지 자본 + KMC 시스템<br/>로열티 수익"]
+  S --> C --> E
+  E -.-> S
+  style S fill:#fce8f0,stroke:#b5195f
+  style C fill:#fce8f0,stroke:#b5195f
+  style E fill:#fce8f0,stroke:#b5195f
+      </pre>
+    </div>
+
+    <h2 id="f-2" class="anchor">2. The Master IP — 신뢰 근거</h2>
+    <div class="grid cols-3">
+      <div class="card kmc">
+        <h4>35년 현장 경력</h4>
+        <p>보컬 트레이닝·A&amp;R부터 기획사 운영까지 K-POP 산업 전 영역 직접 경험</p>
+      </div>
+      <div class="card kmc">
+        <h4>K-POP 제작 OS 설계자</h4>
+        <p>레슨·기획을 디지털 매뉴얼로 변환. 누구나 실행 가능한 모듈형 프로세스</p>
+      </div>
+      <div class="card kmc">
+        <h4>글로벌 네트워크 허브</h4>
+        <p>국내 기획사·유통사 + 동남아·중동·중화권 현지 파트너 네트워크 동시 보유</p>
+      </div>
+    </div>
+    <div class="callout quote">
+      "35년 경력 마스터 프로듀서의 노하우는 KMC의 가장 강력한 진입 장벽이다. 이를 디지털 OS로 패키징하여 전세계에 이식하는 것 — 그것이 KMC의 본질."
+    </div>
+
+    <h2 id="f-3" class="anchor">3. Platform Architecture — No Campus. No Borders.</h2>
+    <div class="diagram">
+      <div class="caption">마이크로버블 하이브리드 3요소</div>
+      <pre class="mermaid">
+flowchart LR
+  A["① 온라인 이론 플랫폼<br/>LMS 기반 · 3개 자막"]
+  B["② 글로벌 거점 집업<br/>서울 · LA · 도쿄 · 두바이 · 방콕"]
+  C["③ KMC 글로벌 인증<br/>온라인 평가 + 현장 실습 + 멘토 심사"]
+  A --> B --> C
+  C --> D["KMC Certified Producer<br/>글로벌 네트워크 등록"]
+  style A fill:#fce8f0,stroke:#b5195f
+  style B fill:#fce8f0,stroke:#b5195f
+  style C fill:#fce8f0,stroke:#b5195f
+      </pre>
+    </div>
+
+    <h2 id="f-4" class="anchor">4. 3트랙 커리큘럼 + 미네르바 마이크로 모델 (8주)</h2>
+
+    <div class="tracks">
+      <div class="track t1">
+        <h4><span class="pill t1">Track 1</span> Production Planning</h4>
+        <div class="sub">제작 기획</div>
+        <ul>
+          <li>아티스트 IP &amp; 세계관</li>
+          <li>트레이닝 시스템 구조화</li>
+          <li>브랜드 기획 &amp; 마케팅</li>
+        </ul>
+      </div>
+      <div class="track t2">
+        <h4><span class="pill t2">Track 2</span> Production Technology</h4>
+        <div class="sub">프로덕션 테크놀로지</div>
+        <ul>
+          <li>음악 제작 프로세스</li>
+          <li>비주얼 디렉팅</li>
+          <li>디지털 유통 &amp; 플랫폼</li>
+        </ul>
+      </div>
+      <div class="track t3">
+        <h4><span class="pill t3">Track 3</span> Global Business Solution</h4>
+        <div class="sub">글로벌 비즈니스</div>
+        <ul>
+          <li>기획사 설립 &amp; 운영</li>
+          <li>투자 유치 &amp; 자본 운용</li>
+          <li>글로벌 확장 전략</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="phases">
+      <div class="phase">
+        <div class="label">① Pre-Program</div>
+        <div class="title">온라인 2주</div>
+        <ul>
+          <li>산업 구조 이해</li>
+          <li>기초 AI 교육</li>
+          <li>사업 분석</li>
+        </ul>
+      </div>
+      <div class="phase">
+        <div class="label">② Core Program</div>
+        <div class="title">서울 현장 4주</div>
+        <ul>
+          <li>CS 심사</li>
+          <li>현지 교관 수업</li>
+          <li>스튜디오 이수</li>
+          <li>멘토 심사</li>
+        </ul>
+      </div>
+      <div class="phase">
+        <div class="label">③ Post-Program</div>
+        <div class="title">온라인 2주</div>
+        <ul>
+          <li>현지 사업 발표</li>
+          <li>기획사 로드맵</li>
+          <li>KMC 인증 실사</li>
+        </ul>
+      </div>
+      <div class="phase">
+        <div class="label">총 기간</div>
+        <div class="title">8주</div>
+        <ul><li>온라인 4주 + 현장 4주</li></ul>
+      </div>
+    </div>
+
+    <h2 id="f-5" class="anchor">5. 수익 모델 I & II</h2>
+
+    <div class="diagram">
+      <div class="caption">수익 모델 I · 3개 축</div>
+      <pre class="mermaid">
+flowchart LR
+  R1["① 프로그램 참가비<br/>Core Revenue<br/><br/>1기 30명 × USD 10K<br/>≈ 1.9억"]
+  R2["② 시스템 라이선싱 로열티<br/>Recurring Revenue<br/><br/>연 3~5% 로열티"]
+  R3["③ 컨설팅 · 전문가 파견<br/>Service Revenue<br/><br/>Admin Fee 15~20%"]
+  R1 --> R2 --> R3
+  R3 -.->|재확장| R1
+  style R1 fill:#fce8f0,stroke:#b5195f
+  style R2 fill:#fce8f0,stroke:#b5195f
+  style R3 fill:#fce8f0,stroke:#b5195f
+      </pre>
+    </div>
+
+    <div class="diagram">
+      <div class="caption">수익 모델 II · 전 생애주기 4단계</div>
+      <pre class="mermaid">
+flowchart LR
+  F["Foundation Agent<br/>설립 에이전시<br/>(Setup Fee · MVP 팀 · IR)"]
+  FL["Financial Linking<br/>투자 연계<br/>(Deal Fee · 펀드 설계)"]
+  H["HR Supply<br/>전문가 매칭<br/>(Royalty 3~5% · QC)"]
+  V["Value-up &amp; Exit<br/>M&amp;A 솔루션<br/>(오디션 IP · 지분 Exit)"]
+  F --> FL --> H --> V
+  style F fill:#fce8f0,stroke:#b5195f
+  style FL fill:#fce8f0,stroke:#b5195f
+  style H fill:#fce8f0,stroke:#b5195f
+  style V fill:#fce8f0,stroke:#b5195f
+      </pre>
+    </div>
+
+    <div>
+      <div class="metric"><span class="val">15.6억</span><span class="lbl">연간 매출</span></div>
+      <div class="metric"><span class="val">6억</span><span class="lbl">연간 이익</span></div>
+      <div class="metric"><span class="val">62%</span><span class="lbl">1기 참가비 마진율</span></div>
+      <div class="metric"><span class="val">3~5%</span><span class="lbl">라이선싱 로열티</span></div>
+    </div>
+
+    <h2 id="f-6" class="anchor">6. Franchise OS — Asset-Light</h2>
+    <div class="callout kmc">
+      <strong>KMC는 레스토랑을 직접 짓지 않는다. 레시피를 판다.</strong>
+      현지 파트너 = HW(건물·인력·자본) · KMC = SW(OS·브랜드·인증).
+    </div>
+
+    <div class="diagram">
+      <div class="caption">HW vs SW 분리</div>
+      <pre class="mermaid">
+flowchart LR
+  subgraph LOCAL["현지 파트너 (가맹점) — 하드웨어"]
+    L1[스튜디오·연습실·숙소]
+    L2[운영 인력 채용]
+    L3[초기 자본·운영 리스크]
+    L4[법인 설립·세무]
+  end
+  subgraph HQ["KMC 본사 — 소프트웨어"]
+    H1[제작 공정 매뉴얼 OS]
+    H2[KMC 브랜드 라이선스]
+    H3[Notion + AI 번역]
+    H4[마스터 클래스 + 전문가 파견]
+    H5[정기 QC · 인증 관리]
+  end
+  HQ -->|OS·브랜드 이식| LOCAL
+  LOCAL -->|로열티·수수료| HQ
+  style HQ fill:#fce8f0,stroke:#b5195f
+      </pre>
+    </div>
+
+    <h3>프랜차이즈 수익 4종</h3>
+    <div class="grid cols-4">
+      <div class="card"><h4>Initial Fee</h4><p class="goal">가입비 · 스튜디오 설계 · OS 이식</p></div>
+      <div class="card"><h4>Ongoing Royalty</h4><p class="goal">매출의 일정 비율 연중 수취</p></div>
+      <div class="card"><h4>Certification Fee</h4><p class="goal">트레이너 · A&amp;R 인증 독점</p></div>
+      <div class="card"><h4>Success Fee</h4><p class="goal">VC 연결 · 투자 성사 성과</p></div>
+    </div>
+
+    <h2 id="f-7" class="anchor">7. 확장성의 근거 — 3단계</h2>
+    <div class="diagram">
+      <div class="caption">표준화 → 복제 → 동반 성장</div>
+      <pre class="mermaid">
+flowchart LR
+  S["01 Standardization<br/>35년 노하우<br/>Notion 매뉴얼화"]
+  R["02 Replicability<br/>첫 파트너 성공이<br/>다음 파트너 실증<br/>최소 6개월 검증"]
+  C["03 Co-Growth<br/>파트너 매출 ↑<br/>= KMC 수익 ↑"]
+  S --> R --> C
+  C -.->|피드백 루프| S
+  style S fill:#fce8f0,stroke:#b5195f
+  style R fill:#fce8f0,stroke:#b5195f
+  style C fill:#fce8f0,stroke:#b5195f
+      </pre>
+    </div>
+
+    <h2 id="f-8" class="anchor">8. 타겟 시장 3권역</h2>
+    <div class="grid cols-3">
+      <div class="card kmc">
+        <h4>🌏 동남아시아</h4>
+        <p class="goal">태국·베트남·인도네시아</p>
+        <ul>
+          <li>K-POP 팬덤 세계 최고</li>
+          <li>자국 IP 제작 수요 급증</li>
+        </ul>
+      </div>
+      <div class="card kmc">
+        <h4>🕌 중동</h4>
+        <p class="goal">사우디·UAE</p>
+        <ul>
+          <li>Vision 2030 엔터 주력</li>
+          <li>B2B 프로그램 수요 높음</li>
+        </ul>
+      </div>
+      <div class="card kmc">
+        <h4>🏯 중화권</h4>
+        <p class="goal">대만·홍콩</p>
+        <ul>
+          <li>K-POP 도입 허들 낮음</li>
+          <li>우회 플랫폼 가능</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2 id="f-9" class="anchor">9. Value-Chain × MusicCow (협의 중)</h2>
+    <div class="diagram">
+      <div class="caption">Produce → Finance → Distribute</div>
+      <pre class="mermaid">
+flowchart LR
+  A["01 PRODUCE<br/>KMC 시스템으로<br/>현지 아티스트 제작"]
+  B["02 FINANCE<br/>뮤직카우 IP 펀딩<br/>수익권 발행"]
+  C["03 DISTRIBUTE<br/>글로벌 조각 투자<br/>로열티 수취"]
+  A --> B --> C
+  C -.->|해외 자본 유입| A
+  style A fill:#fce8f0,stroke:#b5195f
+  style B fill:#fce8f0,stroke:#b5195f
+  style C fill:#fce8f0,stroke:#b5195f
+      </pre>
+    </div>
+
+    <div class="diagram">
+      <div class="caption">Before / During / After Production</div>
+      <pre class="mermaid">
+flowchart TB
+  subgraph BEF["Before — 사업 기반 구축"]
+    B1[부동산 컨설팅]
+    B2[IR 컨설팅]
+    B3[법인 설립]
+  end
+  subgraph DUR["During — 운영 역량"]
+    D1[전문가 매칭]
+    D2[AI 시스템 지원]
+    D3[금융 연계]
+  end
+  subgraph AFT["After — IP 수익화"]
+    A1[오디션 IP]
+    A2[글로벌 유통]
+    A3[밸류업]
+  end
+  BEF --> DUR --> AFT
+      </pre>
+    </div>
+
+    <h2 id="f-10" class="anchor">10. KMC → LV NEXUS 전체 매핑</h2>
+
+    <div class="callout lv">
+      이 매핑표가 v5 문서 전체의 설계 기준이다. 이후 Product/Workflow/Agents는 모두 이 매핑에서 파생된다.
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>KMC 요소</th>
+          <th>LV NEXUS 확장</th>
+          <th>확장 근거</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="pill kmc">Master IP</span> 35년 프로듀서 1인</td>
+          <td><span class="pill lv">Multi-Artist Skill Pool</span> 다수 아티스트 스킬 자산</td>
+          <td>한 명 IP의 확장성 한계 → 스킬 단위 분해·조합으로 규모 확장</td>
+        </tr>
+        <tr>
+          <td><span class="pill kmc">3대 가치</span> Standard · Certify · Export</td>
+          <td><span class="pill lv">3대 가치 + AI</span> + AI 에이전트 자동화 + 3채널 수출</td>
+          <td>KMC 3대 가치를 승계, 실행 레이어를 AI로</td>
+        </tr>
+        <tr>
+          <td><span class="pill kmc">3트랙 커리큘럼</span> Planning · Tech · Business</td>
+          <td><span class="pill lv">3트랙 + Wellness</span> 4트랙 확장</td>
+          <td>연습생 이탈·취미 학습자 유지를 위한 Wellness 필수</td>
+        </tr>
+        <tr>
+          <td><span class="pill kmc">미네르바 모델</span> Pre · Core · Post (8주)</td>
+          <td><span class="pill lv">동일 구조</span> 워크플로우 3단계 적용</td>
+          <td>검증된 교육 모델 그대로 워크플로우에 이식</td>
+        </tr>
+        <tr>
+          <td><span class="pill kmc">KMC Certified Producer</span> 제작자 인증</td>
+          <td><span class="pill lv">Certified Skill Asset + Certified Producer</span></td>
+          <td>사람 인증 + 스킬 자산 인증 이중 트랙</td>
+        </tr>
+        <tr>
+          <td><span class="pill kmc">Franchise OS</span> 현지 HW / KMC SW</td>
+          <td><span class="pill lv">Franchise OS 2.0</span> 현지 HW / LV NEXUS SW (스킬 자산 + AI 에이전트)</td>
+          <td>KMC 프레임 승계, SW 콘텐츠만 확장</td>
+        </tr>
+        <tr>
+          <td><span class="pill kmc">수익 모델</span> Program + License + Service</td>
+          <td><span class="pill lv">+ Agent API + Robot SDK</span> 8~10개 파이프라인</td>
+          <td>AI 에이전트 호출 과금 · 로봇 OEM 로열티 추가</td>
+        </tr>
+        <tr>
+          <td><span class="pill kmc">수출 채널</span> 기획사 설립 (단일)</td>
+          <td><span class="pill lv">3채널</span> 교육 · 엔터 · 로봇</td>
+          <td>아티스트 스킬 자산은 교육·제작·모션 모두에 재활용 가능</td>
+        </tr>
+        <tr>
+          <td><span class="pill kmc">타겟 시장</span> 동남아·중동·중화권 B2B</td>
+          <td><span class="pill lv">+ 선진국 B2C (취미·학부모)</span></td>
+          <td>Wellness 상품화로 C-end 시장 개척</td>
+        </tr>
+        <tr>
+          <td><span class="pill kmc">MusicCow 연계</span> Produce→Finance→Distribute</td>
+          <td><span class="pill lv">동일 구조</span> LV NEXUS 제작 라인에도 적용</td>
+          <td>IP 금융화 전략 차용</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="diagram">
+      <div class="caption">KMC BM에서 LV NEXUS가 파생되는 전체 구조</div>
+      <pre class="mermaid">
+flowchart TB
+  KMC["KMC BM (Foundation)<br/>35년 IP → OS → 글로벌 수출"]
+  KMC --> EX1["확장 축 1<br/>Single IP → Multi-Artist Pool"]
+  KMC --> EX2["확장 축 2<br/>사람 실행 → AI 에이전트 자동화"]
+  KMC --> EX3["확장 축 3<br/>단일 채널 → 3 채널<br/>(교육·엔터·로봇)"]
+  KMC --> EX4["확장 축 4<br/>Craft 중심 → +Wellness Layer"]
+  EX1 --> LV["LV NEXUS<br/>(KMC BM × AI-Native × Multi-Channel × Wellness)"]
+  EX2 --> LV
+  EX3 --> LV
+  EX4 --> LV
+  LV --> PROD["Product<br/>(탭 B)"]
+  LV --> WF["Workflow<br/>(탭 C)"]
+  LV --> AG["Skill Agents<br/>(탭 D)"]
+  style KMC fill:#fce8f0,stroke:#b5195f
+  style LV fill:#eff4ff,stroke:#2563eb
+      </pre>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       TAB B: PRODUCT — KMC 기반
+  ====================================================================== -->
+  <section id="panel-product" class="tab-panel">
+
+    <nav class="toc">
+      <h4>Product 목차 · KMC 프레임 적용</h4>
+      <ol>
+        <li><a href="#p-0">0. Product Thesis</a></li>
+        <li><a href="#p-1">1. 3대 가치 확장</a></li>
+        <li><a href="#p-2">2. Master IP Pool (Multi-Artist)</a></li>
+        <li><a href="#p-3">3. Platform Architecture 2.0</a></li>
+        <li><a href="#p-4">4. 커리큘럼 3+1 트랙</a></li>
+        <li><a href="#p-5">5. Franchise OS 2.0</a></li>
+        <li><a href="#p-6">6. 복합 수익 8 파이프라인</a></li>
+        <li><a href="#p-7">7. Value-Chain × 3 Channel</a></li>
+        <li><a href="#p-8">8. 타겟 시장 확장</a></li>
+        <li><a href="#p-9">9. 리스크 관리</a></li>
+        <li><a href="#p-10">10. 제품 로드맵</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="p-0" class="anchor">0. Product Thesis</h2>
+
+    <div class="thesis">
+      <div class="lbl">Product Thesis · KMC-Based</div>
+      <h2>LV NEXUS Product = KMC Franchise OS에 다수 아티스트 스킬 자산과 14개 AI 에이전트를 주입한 "K-POP Skill OS"</h2>
+      <p>
+        KMC의 8개 BM 요소(3대 가치 · 3트랙 · Pre/Core/Post · Franchise · 수익 · 확장 · 시장 · MusicCow)를 <strong>그대로 승계</strong>한다.
+        단, <span class="pill lv">Multi-Artist IP</span> · <span class="pill lv">AI Agent Orchestration</span> ·
+        <span class="pill lv">3-Channel Export</span> · <span class="pill wellness">Wellness Layer</span> 네 가지를 추가해
+        KMC의 <strong>"한 명의 교육 모델"</strong>을 <strong>"다수 아티스트의 스킬 인프라"</strong>로 확장한다.
+      </p>
+    </div>
+
+    <h2 id="p-1" class="anchor">1. 3대 가치의 LV NEXUS 확장</h2>
+
+    <div class="mapping">
+      <div class="col kmc">
+        <h4>KMC · Standardization</h4>
+        <p>35년 노하우 → Notion 디지털 매뉴얼</p>
+      </div>
+      <div class="arrow">→</div>
+      <div class="col lv">
+        <h4>LV NEXUS · Standardization 2.0</h4>
+        <ul>
+          <li>다수 아티스트 스킬을 <strong>멀티모달 벡터</strong>로 표준화</li>
+          <li>스킬 온톨로지로 상호 조합 가능</li>
+          <li>AI 에이전트가 실시간 델리버리</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="mapping">
+      <div class="col kmc">
+        <h4>KMC · Certification</h4>
+        <p>사람 인증 (Certified Producer)</p>
+      </div>
+      <div class="arrow">→</div>
+      <div class="col lv">
+        <h4>LV NEXUS · Dual Certification</h4>
+        <ul>
+          <li><strong>Certified Skill Asset</strong> — 스킬 자산 자체의 품질·Consent 인증</li>
+          <li><strong>Certified Producer/Coach</strong> — KMC 체계 그대로 승계</li>
+          <li>이중 인증이 AI 에이전트 출력의 신뢰 레이어</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="mapping">
+      <div class="col kmc">
+        <h4>KMC · Exportation</h4>
+        <p>현지 기획사 설립 단일 채널</p>
+      </div>
+      <div class="arrow">→</div>
+      <div class="col lv">
+        <h4>LV NEXUS · 3-Channel Exportation</h4>
+        <ul>
+          <li><span class="pill sd">교육</span> B2C 앱 · B2B 학원 · KMC Track 커리큘럼</li>
+          <li><span class="pill sd">엔터 용역</span> 기획사 프로젝트 단위 스킬 공급</li>
+          <li><span class="pill sd">로봇 SDK</span> 휴머노이드 OEM에 Motion Library 공급</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2 id="p-2" class="anchor">2. Master IP Pool — Single → Multi-Artist</h2>
+
+    <div class="diagram">
+      <div class="caption">KMC의 단일 IP → LV NEXUS의 스킬 자산 풀</div>
+      <pre class="mermaid">
+flowchart LR
+  subgraph KMC_S["KMC · Single IP"]
+    K1[35년 프로듀서 1인]
+  end
+  subgraph LV_M["LV NEXUS · Multi-Artist Pool"]
+    A1[아티스트 A · 보컬 특화]
+    A2[아티스트 B · 댄스 특화]
+    A3[아티스트 C · 랩 · 프로듀싱]
+    A4[···]
+    AN[아티스트 N]
+  end
+  K1 -->|확장 축 1| LV_M
+  A1 --> SKILL[Structured Skill Asset Store<br/>멀티모달 벡터 + 온톨로지 + Consent]
+  A2 --> SKILL
+  A3 --> SKILL
+  A4 --> SKILL
+  AN --> SKILL
+  SKILL --> AGENT[14 AI Agents]
+  style K1 fill:#fce8f0,stroke:#b5195f
+  style SKILL fill:#eff4ff,stroke:#2563eb
+  style AGENT fill:#eff4ff,stroke:#2563eb
+      </pre>
+    </div>
+
+    <h3>2-1. Multi-Artist IP 관리 3원칙</h3>
+    <div class="grid cols-3">
+      <div class="card lv">
+        <h4>Consent Registry</h4>
+        <p>아티스트별 라이선스 범위·기간·채널 동의 원장. 모든 호출 시 Hard Gate 검증</p>
+      </div>
+      <div class="card lv">
+        <h4>Certified Skill Asset</h4>
+        <p>KMC 체계 준용 — 본인 감수 + 전문가 감수 이중 통과만 발행</p>
+      </div>
+      <div class="card lv">
+        <h4>Revenue Share (SD-05)</h4>
+        <p>사용량 기반 실시간 정산. 아티스트 포털에 3채널 사용 투명성</p>
+      </div>
+    </div>
+
+    <h2 id="p-3" class="anchor">3. Platform Architecture 2.0</h2>
+
+    <div class="callout lv">
+      KMC의 "No Campus · 7 City · LMS + 인증" 3요소를 그대로 승계. LV NEXUS는 중앙에 <strong>AI Agent Orchestration Layer</strong>를 추가.
+    </div>
+
+    <div class="diagram">
+      <div class="caption">KMC Platform → LV NEXUS Platform 2.0</div>
+      <pre class="mermaid">
+flowchart TB
+  subgraph L0["UI Layer (KMC 승계)"]
+    U1[온라인 LMS<br/>3개 자막]
+    U2[거점 도시 팝업<br/>서울 · LA · 두바이 · 방콕]
+    U3[KMC 인증 프로세스]
+  end
+  subgraph L1["AI Orchestration (LV NEXUS 신규)"]
+    PO[Persona Orchestrator]
+    SR[Skill Router]
+    HA[HITL 관제]
+  end
+  subgraph L2["14 Agents (LV NEXUS 신규)"]
+    CRAFT["Craft Agents (10)"]
+    WELL["Wellness Agents (4)"]
+  end
+  subgraph L3["Skill Asset Store (LV NEXUS 신규)"]
+    SA[멀티모달 벡터]
+    ON[스킬 온톨로지]
+    CR[Consent Registry]
+  end
+  subgraph L4["3 Channels (확장)"]
+    E[교육]
+    N[엔터]
+    R[로봇]
+  end
+  L0 --> L1 --> L2 --> L3
+  L2 --> L4
+  style L0 fill:#fce8f0,stroke:#b5195f
+  style L1 fill:#eff4ff,stroke:#2563eb
+  style L2 fill:#eff4ff,stroke:#2563eb
+  style L3 fill:#eff4ff,stroke:#2563eb
+      </pre>
+    </div>
+
+    <h2 id="p-4" class="anchor">4. 커리큘럼 3+1 트랙 — KMC 승계 + Wellness 추가</h2>
+
+    <div class="tracks">
+      <div class="track t1">
+        <h4><span class="pill t1">Track 1</span> Production Planning</h4>
+        <div class="sub">KMC 승계</div>
+        <ul>
+          <li>아티스트 IP &amp; 세계관</li>
+          <li>트레이닝 시스템 구조화</li>
+          <li>브랜드 기획 · 마케팅</li>
+        </ul>
+        <div class="chiplist" style="margin-top:8px;">
+          <span class="chip t1">Agent-AR</span>
+          <span class="chip t1">Agent-Visual</span>
+          <span class="chip t1">Agent-Stage</span>
+        </div>
+      </div>
+      <div class="track t2">
+        <h4><span class="pill t2">Track 2</span> Production Technology</h4>
+        <div class="sub">KMC 승계 + AI 강화</div>
+        <ul>
+          <li>음악 제작 프로세스</li>
+          <li>비주얼 디렉팅</li>
+          <li>디지털 유통 · 플랫폼</li>
+        </ul>
+        <div class="chiplist" style="margin-top:8px;">
+          <span class="chip t2">Agent-Vocal</span>
+          <span class="chip t2">Agent-Dance</span>
+          <span class="chip t2">Agent-Rap</span>
+          <span class="chip t2">Agent-Production</span>
+        </div>
+      </div>
+      <div class="track t3">
+        <h4><span class="pill t3">Track 3</span> Global Business</h4>
+        <div class="sub">KMC 승계</div>
+        <ul>
+          <li>기획사 설립 · 운영</li>
+          <li>투자 유치 · 자본 운용</li>
+          <li>글로벌 확장 전략</li>
+        </ul>
+        <div class="chiplist" style="margin-top:8px;">
+          <span class="chip t3">Agent-Industry</span>
+          <span class="chip t3">Agent-FanEngage</span>
+          <span class="chip t3">Agent-Media</span>
+          <span class="chip t3">Agent-Language</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="track wl" style="margin-top: 10px;">
+      <h4><span class="pill wl">Track 4 (신규)</span> Wellness Layer — LV NEXUS 고유</h4>
+      <div class="sub">연습생 이탈 방지 + 취미 학습자의 학습 근본 이유</div>
+      <p>KMC 3트랙은 <strong>제작 역량</strong>에만 집중한다. LV NEXUS는 여기에 <strong>"몸과 마음의 건강"</strong>을 4번째 트랙으로 추가 — 전문 연습생의 번아웃·이탈을 막는 축이자, 취미 학습자가 K-pop을 배울 근본 이유를 담는다.</p>
+      <div class="chiplist" style="margin-top:8px;">
+        <span class="chip wl">Agent-Physical</span>
+        <span class="chip wl">★ Agent-Mental ★</span>
+        <span class="chip wl">Agent-Life</span>
+      </div>
+    </div>
+
+    <div class="callout wellness">
+      <strong>"K-pop as Wellness"</strong> — 미국 학부모가 자녀의 K-pop 취미를 권장하는 이유
+      (신체활동 + 예술표현 + 문화학습 + 규율 + 소속감 + 정서조절)를 유료 학습의 근거로 상품화.
+    </div>
+
+    <h2 id="p-5" class="anchor">5. Franchise OS 2.0 — KMC 프레임 + AI 콘텐츠</h2>
+
+    <div class="diagram">
+      <div class="caption">KMC의 HW/SW 분리를 승계 · SW 범위만 확장</div>
+      <pre class="mermaid">
+flowchart LR
+  subgraph LOCAL["현지 파트너 (HW) — KMC 동일"]
+    L1[스튜디오·연습실]
+    L2[현지 운영 인력]
+    L3[자본·법인 설립]
+  end
+  subgraph HQ["LV NEXUS HQ (SW) — KMC + 확장"]
+    H1[K-POP 제작 OS<br/>(KMC 승계)]
+    H2[멀티 아티스트 스킬 자산<br/>(신규)]
+    H3[14 AI Agents<br/>(신규)]
+    H4[KMC Certification<br/>(KMC 승계)]
+    H5[Wellness 프로토콜<br/>(신규)]
+  end
+  HQ -->|OS + Agent + Skill 이식| LOCAL
+  LOCAL -->|로열티 · 사용량 과금| HQ
+  style H2 fill:#eff4ff,stroke:#2563eb
+  style H3 fill:#eff4ff,stroke:#2563eb
+  style H5 fill:#f5ecf8,stroke:#8b3a9f
+      </pre>
+    </div>
+
+    <h3>5-1. 프랜차이즈 수익 4종 (KMC) + 2종 (신규)</h3>
+    <table>
+      <thead><tr><th>항목</th><th>출처</th><th>LV NEXUS 적용</th></tr></thead>
+      <tbody>
+        <tr><td>Initial Fee</td><td><span class="pill kmc">KMC 승계</span></td><td>가입비 + AI 에이전트 초기 세팅비</td></tr>
+        <tr><td>Ongoing Royalty</td><td><span class="pill kmc">KMC 승계</span></td><td>현지 기획사 매출 3~5% 로열티</td></tr>
+        <tr><td>Certification Fee</td><td><span class="pill kmc">KMC 승계</span></td><td>트레이너 · A&amp;R 인증 + Skill Asset 인증</td></tr>
+        <tr><td>Success Fee</td><td><span class="pill kmc">KMC 승계</span></td><td>VC 매칭 성과</td></tr>
+        <tr><td><strong>Agent API Fee</strong></td><td><span class="pill lv">LV 신규</span></td><td>Agent 호출당 과금 (사용량 기반)</td></tr>
+        <tr><td><strong>Robot SDK Royalty</strong></td><td><span class="pill lv">LV 신규</span></td><td>로봇 OEM 공연당 로열티</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="p-6" class="anchor">6. 복합 수익 — 8 파이프라인</h2>
+
+    <div class="diagram">
+      <div class="caption">KMC 5 파이프라인 → LV NEXUS 8 파이프라인</div>
+      <pre class="mermaid">
+flowchart LR
+  subgraph KMC5["KMC 5 파이프라인 (승계)"]
+    P1[① 프로그램 참가비]
+    P2[② 시스템 라이선싱 로열티]
+    P3[③ 컨설팅 · 전문가 파견]
+    P4[④ Foundation + Financial + HR + Exit]
+    P5[⑤ MusicCow IP 금융화]
+  end
+  subgraph LV3["LV NEXUS 3 신규"]
+    P6[⑥ B2C 구독<br/>교육 앱 월 구독]
+    P7[⑦ Agent API 과금<br/>호출 · 사용량]
+    P8[⑧ Robot SDK<br/>OEM 공연 로열티]
+  end
+  KMC5 --> ALL[8개 파이프라인 통합]
+  LV3 --> ALL
+  style ALL fill:#eff4ff,stroke:#2563eb
+      </pre>
+    </div>
+
+    <h3>6-1. 파이프라인별 예상 기여도 (v5 추정)</h3>
+    <table>
+      <thead><tr><th>#</th><th>파이프라인</th><th>타입</th><th>예상 기여도</th><th>시점</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>프로그램 참가비 (KMC)</td><td>1회성</td><td>약 15%</td><td>Phase 1~</td></tr>
+        <tr><td>2</td><td>시스템 라이선싱 로열티 (KMC)</td><td>반복</td><td>약 20%</td><td>Phase 2~</td></tr>
+        <tr><td>3</td><td>컨설팅 · 전문가 파견 (KMC)</td><td>서비스</td><td>약 10%</td><td>Phase 2~</td></tr>
+        <tr><td>4</td><td>Foundation + Financial + HR + Exit</td><td>복합</td><td>약 15%</td><td>Phase 3~</td></tr>
+        <tr><td>5</td><td>MusicCow IP 금융화</td><td>수익권</td><td>약 5%</td><td>Phase 3~</td></tr>
+        <tr><td><strong>6</strong></td><td><strong>B2C 구독 (Wellness 앱)</strong></td><td>구독</td><td>약 15%</td><td>Phase 2~</td></tr>
+        <tr><td><strong>7</strong></td><td><strong>Agent API 과금</strong></td><td>사용량</td><td>약 10%</td><td>Phase 2~</td></tr>
+        <tr><td><strong>8</strong></td><td><strong>Robot SDK 로열티</strong></td><td>공연당</td><td>약 10%</td><td>Phase 3~</td></tr>
+      </tbody>
+    </table>
+    <small class="hint">※ KMC 참고 수치(연 15.6억 매출 · 마진 62%)를 기준 앵커로, 3채널 · Agent API 추가분을 가정한 가중치. 파일럿 데이터 확보 후 재산정 필요.</small>
+
+    <h2 id="p-7" class="anchor">7. Value-Chain × 3 Channel</h2>
+
+    <div class="callout lv">
+      KMC의 Before/During/After Production 전 생애주기 구조를 승계하되, LV NEXUS는 <strong>3채널 각각</strong>에 동일 구조를 적용한다.
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>단계</th>
+          <th>교육 채널 (B2C)</th>
+          <th>엔터 채널 (B2B)</th>
+          <th>로봇 채널 (OEM)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Before</strong></td>
+          <td>사용자 온보딩 · 니즈 분석</td>
+          <td>기획사 RFP 수신 · 스킬 매칭</td>
+          <td>로봇 스펙 · DOF 점검</td>
+        </tr>
+        <tr>
+          <td><strong>During</strong></td>
+          <td>Craft + Wellness 개인화 피드백</td>
+          <td>아티스트 스킬 이식 · 트레이닝 공급</td>
+          <td>모션 변환 · 시뮬레이션</td>
+        </tr>
+        <tr>
+          <td><strong>After</strong></td>
+          <td>성과 리포트 · 구독 리텐션</td>
+          <td>납품 패키지 · 공동 IP 수익</td>
+          <td>공연 후 센서 로그 · 모션 개선 루프</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 id="p-8" class="anchor">8. 타겟 시장 — KMC 3권역 + LV NEXUS C-end</h2>
+
+    <div class="mapping">
+      <div class="col kmc">
+        <h4>KMC 타겟 (B2B)</h4>
+        <ul>
+          <li>동남아 기획사 설립자</li>
+          <li>중동 PE · 미디어 그룹</li>
+          <li>중화권 우회 파트너</li>
+        </ul>
+      </div>
+      <div class="arrow">+</div>
+      <div class="col lv">
+        <h4>LV NEXUS 신규 타겟 (B2C)</h4>
+        <ul>
+          <li>🇺🇸 미국·유럽 학부모 (Kids 8–12)</li>
+          <li>🇺🇸 미국·유럽 청소년 (Teen 13–18)</li>
+          <li>🌐 글로벌 성인 취미 학습자</li>
+          <li>👨‍👩‍👧 학부모 상담 트랙 (add-on)</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>8-1. 시장별 채널 매핑</h3>
+    <table>
+      <thead>
+        <tr><th>시장</th><th>SD-02 교육</th><th>SD-03 엔터</th><th>SD-04 로봇</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>동남아</td><td>⭐⭐</td><td>⭐⭐⭐</td><td>⭐</td></tr>
+        <tr><td>중동</td><td>⭐⭐</td><td>⭐⭐⭐</td><td>⭐⭐</td></tr>
+        <tr><td>중화권</td><td>⭐⭐⭐</td><td>⭐⭐</td><td>⭐</td></tr>
+        <tr><td><strong>미국·유럽 (C-end)</strong></td><td>⭐⭐⭐</td><td>—</td><td>⭐⭐</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="p-9" class="anchor">9. 리스크 관리</h2>
+    <table>
+      <thead><tr><th>ID</th><th>리스크</th><th>심각도</th><th>방어선</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>PR-05 ★</td>
+          <td>아티스트 생체·개인정보 유출</td>
+          <td><span class="pill risk">매우 높음</span></td>
+          <td>Consent Registry · PII 마스킹 · DPA · 분기 외부 감사</td>
+        </tr>
+        <tr>
+          <td>PR-09 ★</td>
+          <td>저작권·퍼블리시티권 규제 위반</td>
+          <td><span class="pill risk">매우 높음</span></td>
+          <td>국가별 법무 감수 · Certified Skill Asset 체계</td>
+        </tr>
+        <tr>
+          <td>PR-M1 ★</td>
+          <td>Agent-Mental 위기 오답</td>
+          <td><span class="pill risk">매우 높음</span></td>
+          <td>이중 감수 + 핫라인 Hard Gate + 임상 자문위</td>
+        </tr>
+        <tr>
+          <td>PR-01</td>
+          <td>로봇 모션 변환 오류</td>
+          <td><span class="pill warn">높음</span></td>
+          <td>기구학 3중 Gate · OEM 안전 레이어</td>
+        </tr>
+        <tr>
+          <td>PR-08</td>
+          <td>AI 튜터 과신 · 인격 혼동</td>
+          <td><span class="pill warn">중간</span></td>
+          <td>"AI 생성" UI 레이블 상시</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 id="p-10" class="anchor">10. 제품 로드맵 (KMC 8주 모델 기준)</h2>
+
+    <div class="phases">
+      <div class="phase">
+        <div class="label">Phase 1 · 0–8주</div>
+        <div class="title">Pre-Program MVP</div>
+        <ul>
+          <li>KMC 3트랙 LMS 개설</li>
+          <li>Agent-Vocal · Dance · Physical · Mental MVP</li>
+          <li>파일럿 아티스트 3명 온보딩</li>
+        </ul>
+      </div>
+      <div class="phase">
+        <div class="label">Phase 2 · 2–6개월</div>
+        <div class="title">Core · 첫 채널</div>
+        <ul>
+          <li>SD-01 아티스트 포털</li>
+          <li>SD-03 B2B 1호 (KMC 현지 파트너 연계)</li>
+          <li>Wellness Layer 정식 공개</li>
+        </ul>
+      </div>
+      <div class="phase">
+        <div class="label">Phase 3 · 6–12개월</div>
+        <div class="title">Post · B2C 확장</div>
+        <ul>
+          <li>SD-02 Kids/Teen/Adult 구독</li>
+          <li>SD-04 로봇 SDK PoC</li>
+          <li>Franchise OS 2.0 첫 파트너</li>
+        </ul>
+      </div>
+      <div class="phase">
+        <div class="label">Phase 4 · 12개월+</div>
+        <div class="title">Co-Growth</div>
+        <ul>
+          <li>3채널 × 3권역 확장</li>
+          <li>MusicCow 연계 제작</li>
+          <li>10개국 파트너십</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       TAB C: WORKFLOW — KMC 미네르바 모델 기반
+  ====================================================================== -->
+  <section id="panel-workflow" class="tab-panel">
+
+    <nav class="toc">
+      <h4>Workflow 목차 · KMC 실행 구조 적용</h4>
+      <ol>
+        <li><a href="#w-0">0. Workflow Thesis</a></li>
+        <li><a href="#w-1">1. 미네르바 모델 3단계 → WF 프레임</a></li>
+        <li><a href="#w-2">2. 3트랙 → 5 워크플로우 매핑</a></li>
+        <li><a href="#w-3">3. Pre-Program 워크플로우</a></li>
+        <li><a href="#w-4">4. Core-Program 워크플로우</a></li>
+        <li><a href="#w-5">5. Post-Program 워크플로우</a></li>
+        <li><a href="#w-6">6. Franchise OS 운영 WF</a></li>
+        <li><a href="#w-7">7. Standardization → Replicability → Co-Growth 실행 WF</a></li>
+        <li><a href="#w-8">8. MusicCow Value-Chain WF</a></li>
+        <li><a href="#w-9">9. 하네스 엔지니어링</a></li>
+        <li><a href="#w-10">10. 로드맵</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="w-0" class="anchor">0. Workflow Thesis</h2>
+
+    <div class="thesis">
+      <div class="lbl">Workflow Thesis · KMC-Based</div>
+      <h2>LV NEXUS Workflow = KMC 미네르바 마이크로 모델(Pre · Core · Post)을 AI-Native 워크플로우 프레임으로 이식한다.</h2>
+      <p>
+        KMC의 8주 운영 구조(온라인 2주 → 서울 4주 → 온라인 2주)를 <strong>워크플로우 라이프사이클</strong>로 재해석한다.
+        각 단계는 고정 주차가 아니라 <strong>자산 도입 → 생산 → 확장</strong>의 3단계 사이클이다.
+        KMC의 3트랙(Planning · Tech · Business)에 따라 5개 핵심 워크플로우를 정렬하고,
+        확장 3단계(Standardization → Replicability → Co-Growth)는 워크플로우 성숙도 관리의 상시 기준이 된다.
+      </p>
+    </div>
+
+    <h2 id="w-1" class="anchor">1. 미네르바 모델 3단계 → 워크플로우 프레임</h2>
+
+    <div class="diagram">
+      <div class="caption">KMC 8주 운영 → LV NEXUS WF 라이프사이클</div>
+      <pre class="mermaid">
+flowchart LR
+  subgraph KMC8["KMC 미네르바 모델 (8주)"]
+    K1["Pre-Program<br/>온라인 2주<br/>산업 이해·분석"]
+    K2["Core Program<br/>서울 현장 4주<br/>실습·심사"]
+    K3["Post Program<br/>온라인 2주<br/>사업화 연계"]
+    K1 --> K2 --> K3
+  end
+  subgraph LVWF["LV NEXUS Workflow 3단계"]
+    W1["① Onboarding &amp; Asset Inbound<br/>(Pre와 대응)"]
+    W2["② Production &amp; Delivery<br/>(Core와 대응)"]
+    W3["③ Post-Delivery Growth<br/>(Post와 대응)"]
+    W1 --> W2 --> W3
+    W3 -.->|피드백 루프| W1
+  end
+  K1 -.승계 매핑.-> W1
+  K2 -.승계 매핑.-> W2
+  K3 -.승계 매핑.-> W3
+  style K1 fill:#fce8f0,stroke:#b5195f
+  style K2 fill:#fce8f0,stroke:#b5195f
+  style K3 fill:#fce8f0,stroke:#b5195f
+  style W1 fill:#eff4ff,stroke:#2563eb
+  style W2 fill:#eff4ff,stroke:#2563eb
+  style W3 fill:#eff4ff,stroke:#2563eb
+      </pre>
+    </div>
+
+    <h3>1-1. 3단계 정의</h3>
+    <table>
+      <thead><tr><th>단계</th><th>KMC 대응</th><th>LV NEXUS 워크플로우</th><th>핵심 결과물</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>① Onboarding &amp; Asset Inbound</td>
+          <td>Pre-Program (온라인 2주)</td>
+          <td>아티스트·파트너 온보딩 + 스킬 자산 캡처</td>
+          <td>Certified Skill Asset</td>
+        </tr>
+        <tr>
+          <td>② Production &amp; Delivery</td>
+          <td>Core Program (현장 4주)</td>
+          <td>3채널(교육·엔터·로봇) 배포 + HITL 심사</td>
+          <td>수료생 · 납품물 · 로봇 퍼포먼스</td>
+        </tr>
+        <tr>
+          <td>③ Post-Delivery Growth</td>
+          <td>Post Program (온라인 2주)</td>
+          <td>정산 · Franchise 확장 · 후속 IP 수익화</td>
+          <td>Co-Growth 루프</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 id="w-2" class="anchor">2. KMC 3트랙 → 5개 핵심 워크플로우 매핑</h2>
+
+    <div class="diagram">
+      <div class="caption">KMC 커리큘럼 트랙과 LV NEXUS 워크플로우 대응</div>
+      <pre class="mermaid">
+flowchart LR
+  T1["Track 1 Planning<br/>(KMC)"] --> WFA["WF-A · Asset Capture<br/>스킬 캡처·벡터화"]
+  T2["Track 2 Technology<br/>(KMC)"] --> WFB["WF-B · Skill Production<br/>에이전트 제작·학습 배포"]
+  T2 --> WFC["WF-C · Channel Delivery<br/>교육·엔터·로봇 분기 배포"]
+  T3["Track 3 Business<br/>(KMC)"] --> WFD["WF-D · Partner Franchise<br/>현지 파트너 Franchise OS 운영"]
+  T3 --> WFE["WF-E · Value-Chain Monetization<br/>수익권·IP·MusicCow 연계"]
+  style T1 fill:#e8f5ee,stroke:#1f8a4c
+  style T2 fill:#eff4ff,stroke:#2563eb
+  style T3 fill:#fff3d6,stroke:#a35900
+      </pre>
+    </div>
+
+    <table>
+      <thead><tr><th>WF</th><th>KMC 트랙</th><th>오너</th><th>주 에이전트</th></tr></thead>
+      <tbody>
+        <tr><td><strong>WF-A · Asset Capture</strong></td><td><span class="pill t1">Track 1</span></td><td>Data Ops Lead</td><td>Agent-AR / Visual / Stage</td></tr>
+        <tr><td><strong>WF-B · Skill Production</strong></td><td><span class="pill t2">Track 2</span></td><td>ML Eng Lead</td><td>Agent-Vocal / Dance / Rap / Production</td></tr>
+        <tr><td><strong>WF-C · Channel Delivery</strong></td><td><span class="pill t2">Track 2</span></td><td>Channel Lead</td><td>All + Wellness</td></tr>
+        <tr><td><strong>WF-D · Partner Franchise</strong></td><td><span class="pill t3">Track 3</span></td><td>B2B Ops Lead</td><td>Agent-Industry / Media</td></tr>
+        <tr><td><strong>WF-E · Value-Chain Monetization</strong></td><td><span class="pill t3">Track 3</span></td><td>CFO / COO</td><td>Agent-Industry</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="w-3" class="anchor">3. Pre-Program 워크플로우 (WF-A Asset Capture)</h2>
+
+    <div class="callout">
+      <strong>KMC Pre-Program 대응</strong> — "산업 이해 + 사업 분석 기초" 단계.
+      LV NEXUS에서는 <strong>아티스트·파트너 온보딩 + 스킬 자산 확보</strong>로 재해석.
+    </div>
+
+    <div class="diagram">
+      <div class="caption">WF-A 흐름</div>
+      <pre class="mermaid">
+flowchart TD
+  A[아티스트/파트너 신청] --> B{Orchestrator<br/>Inbound}
+  B --> C["① Consent Registry 등록<br/>(KMC Certification 대응)"]
+  C --> D[Worker-Capture<br/>원본 미디어 무결성]
+  D --> E{Validator<br/>Consent Gate}
+  E -->|Fail| X[재동의 요청]
+  E -->|Pass| F[Worker-QC<br/>품질 평가]
+  F -->|불량| Y[재촬영 가이드]
+  F -->|양호| G[Worker-Tagger<br/>자동 태깅]
+  G --> H{Validator<br/>신뢰도}
+  H -->|≥ 임계| I[자동 승인 + 10% 샘플 감사]
+  H -->|&lt; 임계| J[레이블러 검토 L1]
+  I --> K[Certified Skill Asset 발행]
+  J --> K
+  K --> L[WF-B 이관]
+  style C fill:#fce8f0,stroke:#b5195f
+  style K fill:#eff4ff,stroke:#2563eb
+      </pre>
+    </div>
+
+    <h3>3-1. WF-A 핵심 KPI</h3>
+    <div>
+      <div class="metric"><span class="val">≥ 60%</span><span class="lbl">자동 승인율</span></div>
+      <div class="metric"><span class="val">≤ 3%</span><span class="lbl">오태깅율</span></div>
+      <div class="metric"><span class="val">≤ 30분</span><span class="lbl">평균 처리 시간</span></div>
+      <div class="metric"><span class="val">0건</span><span class="lbl">Consent 위반</span></div>
+    </div>
+
+    <h2 id="w-4" class="anchor">4. Core-Program 워크플로우 (WF-B · WF-C)</h2>
+
+    <div class="callout">
+      <strong>KMC Core Program 대응</strong> — "현장 4주 집중 실습 + 멘토 심사".
+      LV NEXUS에서는 <strong>스킬 자산 제작(WF-B) + 3채널 실시간 배포(WF-C)</strong>로 병렬화.
+    </div>
+
+    <h3>4-1. WF-B · Skill Production</h3>
+    <div class="diagram">
+      <div class="caption">벡터화 · 온톨로지 · 채널 매칭</div>
+      <pre class="mermaid">
+flowchart LR
+  A[WF-A 승인 자산] --> B[Worker-Embed<br/>멀티모달 임베딩]
+  B --> C[Worker-Ontology<br/>스킬 온톨로지 관계]
+  C --> D[Validator<br/>중복 탐지]
+  D --> E[Worker-Routing<br/>채널 적합성 점수]
+  E --> F{발행 조건}
+  F -->|통과| G[Skill Asset Store 등록]
+  F -->|중복 의심| H[ML 엔지니어 L1]
+  H --> G
+  G --> I["에이전트 배포<br/>14 Agents"]
+      </pre>
+    </div>
+
+    <h3>4-2. WF-C · Channel Delivery (3 Channel 분기)</h3>
+    <div class="diagram">
+      <div class="caption">교육 · 엔터 · 로봇 분기 구조</div>
+      <pre class="mermaid">
+flowchart TB
+  ORC[Persona Orchestrator]
+  ORC --> EDU["교육 채널 (SD-02)<br/>B2C 실시간 피드백<br/>응답 ≤ 3초"]
+  ORC --> ENT["엔터 채널 (SD-03)<br/>B2B 납품 패키지<br/>HITL L1~L2"]
+  ORC --> ROB["로봇 채널 (SD-04)<br/>모션 변환<br/>3중 Hard Gate"]
+  EDU --> CRAFT["Craft Agents<br/>+ Wellness Agents"]
+  ENT --> CRAFT
+  ROB --> MOTION["Motion Model<br/>+ 기구학 검증"]
+  style ORC fill:#eff4ff,stroke:#2563eb
+  style ROB fill:#fdecec,stroke:#c1272d
+      </pre>
+    </div>
+
+    <h3>4-3. 시나리오 예시 — KMC Core Program 프레임 그대로 적용한 연습생 시나리오</h3>
+    <div class="kv">
+      <dt>사용자</dt><dd>18세 연습생, 메인 보컬 데뷔 준비 7개월</dd>
+      <dt>KMC 대응</dt><dd>Core Program 4주 · 현장 실습 + 멘토 심사</dd>
+    </div>
+    <div class="diagram">
+      <pre class="mermaid">
+sequenceDiagram
+  participant U as 연습생
+  participant O as Orchestrator (WF-C)
+  participant M as Agent-Mental
+  participant V as Agent-Vocal
+  participant D as Agent-Dance
+  participant S as Agent-Stage
+  participant I as Agent-Industry
+  participant T as Trainer (HITL)
+  O->>M: 심리 상태 · M1·M5 모니터링
+  O->>V: 라이브 벨팅 루틴
+  O->>D: 군무 싱크
+  O->>S: 카메라 워크
+  O->>I: 계약 이해도 (KMC Track 3)
+  T-->>O: 주간 HITL 검토 (KMC 멘토 심사 대응)
+      </pre>
+    </div>
+
+    <h2 id="w-5" class="anchor">5. Post-Program 워크플로우 (WF-E Value-Chain Monetization)</h2>
+
+    <div class="callout">
+      <strong>KMC Post-Program 대응</strong> — "현지 사업 발표 본심사 · 기획사 로드맵 · 후속 비즈니스 연계".
+      LV NEXUS에서는 <strong>아티스트 정산 · IP 수익화 · 파트너 확장</strong>으로 재해석.
+    </div>
+
+    <div class="diagram">
+      <div class="caption">Post-Delivery Growth 흐름</div>
+      <pre class="mermaid">
+flowchart LR
+  A[WF-C 배포 완료] --> B[Worker-Usage<br/>3채널 사용량 집계]
+  B --> C[Agent-Industry<br/>아티스트 정산 리포트]
+  C --> D[SD-05 아티스트 포털<br/>투명 정산]
+  B --> E{IP 수익화 판단}
+  E -->|해당 IP 금융화 가능| F["MusicCow 연계<br/>(KMC §13 모델)"]
+  E -->|공동 제작 확장| G["Foundation Agent<br/>(KMC §8-1)"]
+  E -->|M&amp;A 기회| H["Value-up &amp; Exit<br/>(KMC §8-4)"]
+  F --> I[수익권 발행]
+  G --> I
+  H --> I
+  I --> J[Co-Growth 루프 · WF-A로 피드백]
+  style F fill:#fce8f0,stroke:#b5195f
+  style G fill:#fce8f0,stroke:#b5195f
+  style H fill:#fce8f0,stroke:#b5195f
+      </pre>
+    </div>
+
+    <h2 id="w-6" class="anchor">6. WF-D · Franchise OS 운영 워크플로우</h2>
+
+    <div class="callout kmc">
+      <strong>KMC §9 Franchise OS 그대로 이식</strong> — 현지 파트너(HW) 오픈 · 운영 · QC · 로열티 수취까지 전 과정.
+    </div>
+
+    <div class="diagram">
+      <div class="caption">Franchise 가맹점 오픈부터 동반 성장까지</div>
+      <pre class="mermaid">
+flowchart TB
+  A[현지 파트너 발굴 · MOU] --> B["Initial Fee 체결<br/>(KMC 승계)"]
+  B --> C[현지 스튜디오·연습실 설계 지원]
+  C --> D[OS 이식 · Notion 매뉴얼 배포]
+  D --> E[AI 에이전트 세팅 · API 키 발급]
+  E --> F[파트너 오픈]
+  F --> G[월간 매출 보고]
+  G --> H[Ongoing Royalty 3~5%]
+  F --> I["정기 QC (분기)<br/>KMC Certification 유지"]
+  I --> J{품질 기준 유지?}
+  J -->|유지| G
+  J -->|미달| K[재교육 · 재인증]
+  K --> I
+  G --> L["성공 파트너 → Co-Growth<br/>추가 도시·업셀"]
+  style B fill:#fce8f0,stroke:#b5195f
+  style H fill:#fce8f0,stroke:#b5195f
+  style I fill:#fce8f0,stroke:#b5195f
+      </pre>
+    </div>
+
+    <h3>6-1. HITL Level 매핑</h3>
+    <table>
+      <thead><tr><th>단계</th><th>Level</th><th>담당</th></tr></thead>
+      <tbody>
+        <tr><td>MOU 체결</td><td><span class="level l3">L3</span></td><td>B2B Ops Lead · 법무</td></tr>
+        <tr><td>Initial Fee 견적</td><td><span class="level l2">L2</span></td><td>PM + AI 제안</td></tr>
+        <tr><td>Notion 매뉴얼 번역</td><td><span class="level l0">L0</span></td><td>AI 자동</td></tr>
+        <tr><td>API 키 발급</td><td><span class="level l1">L1</span></td><td>DevOps</td></tr>
+        <tr><td>QC 감사</td><td><span class="level l1">L1</span></td><td>Agent-Industry + 감사자</td></tr>
+        <tr><td>재인증·해지</td><td><span class="level l3">L3</span></td><td>Lead + 법무</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="w-7" class="anchor">7. KMC 확장 3단계를 워크플로우 성숙도 기준으로</h2>
+
+    <div class="callout kmc">
+      <strong>KMC §10 확장 3단계</strong> (Standardization → Replicability → Co-Growth)는 LV NEXUS에서
+      <strong>워크플로우 성숙도 관리의 상시 기준</strong>으로 작동한다.
+    </div>
+
+    <div class="diagram">
+      <div class="caption">확장 3단계 × 워크플로우 성숙도</div>
+      <pre class="mermaid">
+flowchart LR
+  S["Stage 1 Standardization<br/>WF 매뉴얼화<br/>골든셋 · Runbook 확보"]
+  R["Stage 2 Replicability<br/>첫 파트너 6개월 검증<br/>오류율 ≤ 1% 확인"]
+  C["Stage 3 Co-Growth<br/>파트너별 자동 전환<br/>LV NEXUS 수익 자동 확대"]
+  S --> R --> C
+  C -.-> S
+  style S fill:#fce8f0,stroke:#b5195f
+  style R fill:#fce8f0,stroke:#b5195f
+  style C fill:#fce8f0,stroke:#b5195f
+      </pre>
+    </div>
+
+    <h3>7-1. 워크플로우별 성숙도 조건</h3>
+    <table>
+      <thead><tr><th>WF</th><th>Stage 1 조건</th><th>Stage 2 조건</th><th>Stage 3 조건</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>WF-A Asset Capture</td>
+          <td>골든셋 50건 · 매뉴얼</td>
+          <td>자동 승인율 ≥ 60%</td>
+          <td>복수 파트너 동시 처리 · 오류율 ≤ 1%</td>
+        </tr>
+        <tr>
+          <td>WF-B Skill Production</td>
+          <td>온톨로지 초안 · 스키마</td>
+          <td>중복 탐지율 ≥ 95%</td>
+          <td>파트너 자산 자동 병합</td>
+        </tr>
+        <tr>
+          <td>WF-C Channel Delivery</td>
+          <td>3채널 각 20건 골든셋</td>
+          <td>👍 ≥ 75% / 부상 0건</td>
+          <td>파트너 기관 자동 배포</td>
+        </tr>
+        <tr>
+          <td>WF-D Partner Franchise</td>
+          <td>계약 표준 · Initial Fee</td>
+          <td>6개월 운영 파트너 1곳</td>
+          <td>복제 가능 · 5곳+</td>
+        </tr>
+        <tr>
+          <td>WF-E Value Monetization</td>
+          <td>정산 시스템</td>
+          <td>아티스트 신뢰도 검증</td>
+          <td>MusicCow 연계 운영</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 id="w-8" class="anchor">8. WF-E · MusicCow Value-Chain Workflow</h2>
+
+    <div class="callout kmc">
+      <strong>KMC §13 MusicCow 파트너십</strong> (Produce → Finance → Distribute)을 LV NEXUS 제작물에도 그대로 적용.
+    </div>
+
+    <div class="diagram">
+      <div class="caption">3채널 제작물의 금융화 루프</div>
+      <pre class="mermaid">
+sequenceDiagram
+  participant Client as 기획사/OEM
+  participant LV as LV NEXUS
+  participant Artist as 아티스트
+  participant MC as MusicCow
+  participant Investor as 글로벌 투자자
+  Client->>LV: 제작 요청 (엔터/로봇 채널)
+  LV->>Artist: Consent 확인 · 스킬 사용
+  LV->>Client: 제작물 납품
+  Client->>MC: IP 수익권 등록 (KMC 승계)
+  MC->>Investor: 조각 투자 상품화
+  Investor-->>MC: 자본 유입
+  MC-->>Client: 제작비 선지급
+  MC-->>Artist: 로열티 분배
+  MC-->>LV: LV NEXUS 지분 분배
+      </pre>
+    </div>
+
+    <h2 id="w-9" class="anchor">9. 하네스 엔지니어링 — KMC Standardization의 기술적 구현</h2>
+
+    <div class="callout">
+      KMC의 <strong>Standardization</strong>(표준화) 원칙은 LV NEXUS에서 <strong>하네스 4레이어</strong>로 기술 구현된다.
+      어떤 LLM이든 워크플로우 코드는 변경 없음 (W-06 Model-Agnostic).
+    </div>
+
+    <div class="diagram">
+      <div class="caption">Harness 4 레이어</div>
+      <pre class="mermaid">
+flowchart TB
+  WF[5 Workflows · WF-A~E]
+  subgraph H["Harness Layer (Standardization)"]
+    IN["Input Harness<br/>PII 마스킹 · Consent 주입 · 프롬프트 레지스트리"]
+    EX["Execution Harness<br/>모델 라우터 · 재시도 · 비용 상한"]
+    OUT["Output Harness<br/>JSON Schema · 신뢰도 · 안전성 필터"]
+    EV["Evaluation Harness<br/>골든셋 · A/B · 드리프트"]
+  end
+  WF --> H
+  H --> C1[Claude]
+  H --> C2[Gemini]
+  H --> C3[OpenAI]
+  H --> C4[Motion / VLM]
+  style H fill:#f7f7f8,stroke:#555
+      </pre>
+    </div>
+
+    <h3>9-1. HITL Level — KMC Certification 체계와 연결</h3>
+    <table>
+      <thead><tr><th>Level</th><th>예시</th><th>KMC Certification 연결</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><span class="level l0">L0 자동</span></td>
+          <td>WF-A 태깅 통과, WF-C 교육 피드백</td>
+          <td>Certified Skill Asset 발행 자동</td>
+        </tr>
+        <tr>
+          <td><span class="level l1">L1 검토</span></td>
+          <td>WF-A 저신뢰 태깅, WF-C B2B 초안</td>
+          <td>레이블러 · 트레이너 (Certified Coach) 검토</td>
+        </tr>
+        <tr>
+          <td><span class="level l2">L2 승인</span></td>
+          <td>로봇 배포, 계약 발송</td>
+          <td>Certified Producer 승인</td>
+        </tr>
+        <tr>
+          <td><span class="level l3">L3 사람 주도</span></td>
+          <td>인격권 분쟁, 실전 투입</td>
+          <td>Chief Wellness Officer / 법무</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 id="w-10" class="anchor">10. 워크플로우 로드맵 (KMC 8주 단위 Rollout)</h2>
+
+    <div class="phases">
+      <div class="phase">
+        <div class="label">1차 8주</div>
+        <div class="title">WF-A · WF-B MVP</div>
+        <ul>
+          <li>Pre-Program 대응</li>
+          <li>파일럿 아티스트 3명</li>
+          <li>골든셋 20건</li>
+        </ul>
+      </div>
+      <div class="phase">
+        <div class="label">2차 8주</div>
+        <div class="title">WF-C 교육 채널</div>
+        <ul>
+          <li>Core Program 대응</li>
+          <li>SD-02 베타</li>
+          <li>Wellness Layer 가동</li>
+        </ul>
+      </div>
+      <div class="phase">
+        <div class="label">3차 8주</div>
+        <div class="title">WF-D Franchise 1호</div>
+        <ul>
+          <li>KMC 현지 파트너 1곳</li>
+          <li>B2B 프로젝트 1호</li>
+        </ul>
+      </div>
+      <div class="phase">
+        <div class="label">4차 8주+</div>
+        <div class="title">WF-E · 로봇 PoC</div>
+        <ul>
+          <li>SD-04 OEM 1사</li>
+          <li>MusicCow 연계</li>
+          <li>Co-Growth 루프</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       TAB D: SKILL AGENTS — KMC 3트랙 매핑
+  ====================================================================== -->
+  <section id="panel-agents" class="tab-panel">
+
+    <nav class="toc">
+      <h4>Skill Agents 목차 · KMC 3트랙 매핑</h4>
+      <ol>
+        <li><a href="#a-0">0. 매핑 원칙</a></li>
+        <li><a href="#a-1">1. 3트랙 + 1레이어 전체 맵</a></li>
+        <li><a href="#a-2">2. Track 1 Agents (Planning)</a></li>
+        <li><a href="#a-3">3. Track 2 Agents (Technology)</a></li>
+        <li><a href="#a-4">4. Track 3 Agents (Business)</a></li>
+        <li><a href="#a-5">5. Wellness Agents (LV 신규)</a></li>
+        <li><a href="#a-6">6. Agent-Mental 심화</a></li>
+        <li><a href="#a-7">7. Persona Orchestrator</a></li>
+        <li><a href="#a-8">8. 우선순위</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="a-0" class="anchor">0. 매핑 원칙</h2>
+
+    <div class="callout lv">
+      14개 에이전트는 <strong>KMC 3트랙 커리큘럼에 직접 매핑</strong>된다.
+      이 매핑이 곧 <strong>Agent가 어느 커리큘럼 모듈의 "자동화된 트레이너"인지</strong>를 정의한다.
+      Track에 매핑되지 않는 <strong>Wellness Layer</strong>는 LV NEXUS의 고유 확장.
+    </div>
+
+    <h2 id="a-1" class="anchor">1. 3트랙 + 1레이어 전체 맵</h2>
+
+    <div class="diagram">
+      <div class="caption">KMC 3트랙 + Wellness Layer × 14 Agents</div>
+      <pre class="mermaid">
+flowchart TB
+  PO[Persona Orchestrator<br/>사용자 목표 · 14 Agent 조합]
+  subgraph T1["Track 1 · Planning (KMC)"]
+    A1[Agent-AR]
+    A2[Agent-Visual]
+    A3[Agent-Stage]
+  end
+  subgraph T2["Track 2 · Technology (KMC)"]
+    A4[Agent-Vocal]
+    A5[Agent-Dance]
+    A6[Agent-Rap]
+    A7[Agent-Production]
+  end
+  subgraph T3["Track 3 · Business (KMC)"]
+    A8[Agent-Industry]
+    A9[Agent-FanEngage]
+    A10[Agent-Media]
+    A11[Agent-Language]
+  end
+  subgraph W["Wellness Layer (LV NEXUS)"]
+    A12[Agent-Physical]
+    A13["★ Agent-Mental ★"]
+    A14[Agent-Life]
+  end
+  PO --> T1
+  PO --> T2
+  PO --> T3
+  PO --> W
+  T1 <--> T2
+  T2 <--> T3
+  W <--> T1
+  W <--> T2
+  W <--> T3
+  style T1 fill:#e8f5ee,stroke:#1f8a4c
+  style T2 fill:#eff4ff,stroke:#2563eb
+  style T3 fill:#fff3d6,stroke:#a35900
+  style W fill:#f5ecf8,stroke:#8b3a9f
+  style A13 fill:#f5ecf8,stroke:#8b3a9f
+  style PO fill:#eff4ff,stroke:#2563eb
+      </pre>
+    </div>
+
+    <h3>1-1. 14 Agent × KMC Track 매트릭스</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>에이전트</th>
+          <th>KMC Track</th>
+          <th>KMC 커리큘럼 모듈</th>
+          <th>Craft/Wellness</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Agent-AR</td><td><span class="pill t1">T1</span></td><td>아티스트 IP · 세계관</td><td>Craft</td></tr>
+        <tr><td>Agent-Visual</td><td><span class="pill t1">T1</span></td><td>비주얼 아이덴티티 · 브랜드</td><td>Craft</td></tr>
+        <tr><td>Agent-Stage</td><td><span class="pill t1">T1</span></td><td>트레이닝 시스템 · 퍼포먼스</td><td>Craft</td></tr>
+        <tr><td>Agent-Vocal</td><td><span class="pill t2">T2</span></td><td>음악 제작 · 보컬 프로세스</td><td>Craft</td></tr>
+        <tr><td>Agent-Dance</td><td><span class="pill t2">T2</span></td><td>음악 제작 · 안무·퍼포먼스</td><td>Craft</td></tr>
+        <tr><td>Agent-Rap</td><td><span class="pill t2">T2</span></td><td>음악 제작 · 랩</td><td>Craft</td></tr>
+        <tr><td>Agent-Production</td><td><span class="pill t2">T2</span></td><td>작곡·편곡·믹싱</td><td>Craft</td></tr>
+        <tr><td>Agent-Industry</td><td><span class="pill t3">T3</span></td><td>기획사 설립 · 계약</td><td>Wellness*</td></tr>
+        <tr><td>Agent-FanEngage</td><td><span class="pill t3">T3</span></td><td>팬덤 커뮤니케이션</td><td>Craft</td></tr>
+        <tr><td>Agent-Media</td><td><span class="pill t3">T3</span></td><td>브랜드 마케팅</td><td>Craft</td></tr>
+        <tr><td>Agent-Language</td><td><span class="pill t3">T3</span></td><td>글로벌 확장 전략</td><td>Craft</td></tr>
+        <tr><td>Agent-Physical</td><td><span class="pill wl">WL</span></td><td>(LV NEXUS 신규)</td><td>Wellness</td></tr>
+        <tr><td><strong>Agent-Mental</strong> ★</td><td><span class="pill wl">WL</span></td><td>(LV NEXUS 신규)</td><td>Wellness</td></tr>
+        <tr><td>Agent-Life</td><td><span class="pill wl">WL</span></td><td>(LV NEXUS 신규)</td><td>Wellness</td></tr>
+      </tbody>
+    </table>
+    <small class="hint">* Agent-Industry는 Craft(실무 지식)이면서 Wellness(계약 스트레스 대응) 두 측면을 모두 가짐. 본 문서는 Business Track에 정렬.</small>
+
+    <h2 id="a-2" class="anchor">2. Track 1 Agents (Planning)</h2>
+
+    <div class="agent-grid">
+      <div class="agent-card t1">
+        <h4>Agent-AR <span class="pill t1">T1</span></h4>
+        <p class="purpose">"아티스트·프로젝트에 맞는 곡·컨셉·세계관을 제안한다"</p>
+        <dl class="mini">
+          <dt>KMC 모듈</dt><dd>아티스트 IP &amp; 세계관</dd>
+          <dt>B2B</dt><dd>데뷔 타이틀곡 후보 3 + 세계관 초안</dd>
+          <dt>B2C</dt><dd>"내 스타일 플레이리스트 10곡"</dd>
+          <dt>HITL</dt><dd>B2B L1 A&amp;R 검토 / B2C L0</dd>
+        </dl>
+      </div>
+
+      <div class="agent-card t1">
+        <h4>Agent-Visual <span class="pill t1">T1</span></h4>
+        <p class="purpose">"외모를 수치화하지 않고 컨셉·자세로 자기 표현"</p>
+        <dl class="mini">
+          <dt>KMC 모듈</dt><dd>비주얼 아이덴티티 · 브랜드</dd>
+          <dt>B2B</dt><dd>앨범 컨셉 포토 룩북</dd>
+          <dt>B2C</dt><dd>"오늘 출근룩" · 자세 가이드</dd>
+          <dt>HITL</dt><dd>미성년 외모 평가 금지 Hard Gate</dd>
+        </dl>
+      </div>
+
+      <div class="agent-card t1">
+        <h4>Agent-Stage <span class="pill t1">T1</span></h4>
+        <p class="purpose">"무대 위 시선·에너지·호흡을 설계한다"</p>
+        <dl class="mini">
+          <dt>KMC 모듈</dt><dd>트레이닝 시스템 · 퍼포먼스</dd>
+          <dt>B2B</dt><dd>리허설 영상 카메라 타겟 가이드</dd>
+          <dt>B2C</dt><dd>"거울 앞 1분 퍼포먼스 챌린지"</dd>
+          <dt>HITL</dt><dd>무대 공포 → Agent-Mental 연계</dd>
+        </dl>
+      </div>
+    </div>
+
+    <h2 id="a-3" class="anchor">3. Track 2 Agents (Technology) — KMC 핵심 기술 모듈</h2>
+
+    <div class="agent-grid">
+      <div class="agent-card t2">
+        <h4>Agent-Vocal <span class="pill t2">T2</span></h4>
+        <p class="purpose">"목 상하지 않게, 곡의 구조를 살려 노래한다"</p>
+        <dl class="mini">
+          <dt>KMC 모듈</dt><dd>음악 제작 프로세스 · 보컬</dd>
+          <dt>B2B</dt><dd>라이브 3시간 벨팅 루틴</dd>
+          <dt>B2C</dt><dd>건강한 발성 교정</dd>
+          <dt>HITL</dt><dd>목 이상 → L2 의료</dd>
+        </dl>
+      </div>
+
+      <div class="agent-card t2">
+        <h4>Agent-Dance <span class="pill t2">T2</span></h4>
+        <p class="purpose">"몸을 다치지 않으며 정확·표현력 있게 움직인다"</p>
+        <dl class="mini">
+          <dt>KMC 모듈</dt><dd>음악 제작 · 안무</dd>
+          <dt>B2B</dt><dd>군무 5인 싱크율 95%</dd>
+          <dt>B2C</dt><dd>"주 3회 10분 댄스 피트니스"</dd>
+          <dt>HITL</dt><dd>부상 위험 → L1 트레이너</dd>
+        </dl>
+      </div>
+
+      <div class="agent-card t2">
+        <h4>Agent-Rap <span class="pill t2">T2</span></h4>
+        <p class="purpose">"언어·리듬·톤 조합으로 자기만의 Flow"</p>
+        <dl class="mini">
+          <dt>KMC 모듈</dt><dd>음악 제작 · 랩</dd>
+          <dt>B2B</dt><dd>유닛 랩 포지션 3개월 코칭</dd>
+          <dt>B2C</dt><dd>"K-hiphop 벌스 따라하기"</dd>
+          <dt>HITL</dt><dd>혐오 표현 자동 차단</dd>
+        </dl>
+      </div>
+
+      <div class="agent-card t2">
+        <h4>Agent-Production <span class="pill t2">T2</span></h4>
+        <p class="purpose">"감정을 멜로디·가사·편곡으로 옮긴다"</p>
+        <dl class="mini">
+          <dt>KMC 모듈</dt><dd>작곡·편곡·믹싱·마스터링</dd>
+          <dt>B2B</dt><dd>프로듀서 포트폴리오 피드백</dd>
+          <dt>B2C</dt><dd>"내 감정 가사 워크숍"</dd>
+          <dt>HITL</dt><dd>표절 자동 탐지</dd>
+        </dl>
+      </div>
+    </div>
+
+    <h2 id="a-4" class="anchor">4. Track 3 Agents (Global Business)</h2>
+
+    <div class="agent-grid">
+      <div class="agent-card t3">
+        <h4>Agent-Industry <span class="pill t3">T3</span></h4>
+        <p class="purpose">"산업의 구조와 계약을 아는 똑똑한 참여자로 만든다"</p>
+        <dl class="mini">
+          <dt>KMC 모듈</dt><dd>기획사 설립 · 계약 · 투자</dd>
+          <dt>B2B</dt><dd>계약 체결 전 이해도 점검</dd>
+          <dt>B2C</dt><dd>"K-pop은 어떻게 돌아가는가"</dd>
+          <dt>HITL</dt><dd>법적 조언 금지 · 변호사 권고</dd>
+        </dl>
+      </div>
+
+      <div class="agent-card t3">
+        <h4>Agent-FanEngage <span class="pill t3">T3</span></h4>
+        <p class="purpose">"건강한 덕질과 건강한 팬 소통의 선"</p>
+        <dl class="mini">
+          <dt>KMC 모듈</dt><dd>팬덤 커뮤니케이션</dd>
+          <dt>B2B</dt><dd>신인 SNS 운영 · 위기 드릴</dd>
+          <dt>B2C</dt><dd>"건강한 덕질 가이드"</dd>
+          <dt>HITL</dt><dd>악플 심각 건 법무 Hard Gate</dd>
+        </dl>
+      </div>
+
+      <div class="agent-card t3">
+        <h4>Agent-Media <span class="pill t3">T3</span></h4>
+        <p class="purpose">"카메라 앞에서도 나답게 말한다"</p>
+        <dl class="mini">
+          <dt>KMC 모듈</dt><dd>브랜드 마케팅 · 미디어</dd>
+          <dt>B2B</dt><dd>쇼케이스 인터뷰 리허설</dd>
+          <dt>B2C</dt><dd>팬미팅 롤플레이</dd>
+          <dt>HITL</dt><dd>민감 질문 L1 매니저</dd>
+        </dl>
+      </div>
+
+      <div class="agent-card t3">
+        <h4>Agent-Language <span class="pill t3">T3</span></h4>
+        <p class="purpose">"좋아하는 가사를 원어로 이해하고 부른다"</p>
+        <dl class="mini">
+          <dt>KMC 모듈</dt><dd>글로벌 확장 전략</dd>
+          <dt>B2B</dt><dd>해외 연습생 발음 교정</dd>
+          <dt>B2C</dt><dd>"최애 인터뷰 3개월 정복"</dd>
+          <dt>HITL</dt><dd>문화 민감 표현 L1</dd>
+        </dl>
+      </div>
+    </div>
+
+    <h2 id="a-5" class="anchor">5. Wellness Agents — LV NEXUS 고유 확장</h2>
+
+    <div class="callout wellness">
+      <strong>Wellness Layer는 KMC에 없는 LV NEXUS 고유 Track 4.</strong>
+      연습생 이탈·번아웃 방지 + 취미 학습자의 유료 학습 근본 이유.
+    </div>
+
+    <div class="agent-grid">
+      <div class="agent-card wellness">
+        <h4>Agent-Physical <span class="pill wl">WL</span></h4>
+        <p class="purpose">"오래 할 수 있는 몸을 만든다"</p>
+        <dl class="mini">
+          <dt>추출</dt><dd>트레이너 · 물리치료사 · 영양사</dd>
+          <dt>B2B</dt><dd>데뷔 3개월 전 체력 피크</dd>
+          <dt>B2C</dt><dd>"K-pop 댄스 피트니스"</dd>
+          <dt>HITL</dt><dd>통증 → L2 의료 / 미성년 감량 금지</dd>
+        </dl>
+      </div>
+
+      <div class="agent-card wellness">
+        <h4>Agent-Life <span class="pill wl">WL</span></h4>
+        <p class="purpose">"하루의 루틴과 관계를 재설계한다"</p>
+        <dl class="mini">
+          <dt>모듈</dt><dd>시간 · 재정 · 관계 · 루틴</dd>
+          <dt>B2B</dt><dd>기숙사 1:1 루틴 코칭</dd>
+          <dt>B2C</dt><dd>"하루 5시간 재설계"</dd>
+          <dt>HITL</dt><dd>재정 조언 참고용</dd>
+        </dl>
+      </div>
+
+      <div class="agent-card wellness" style="grid-column: 1 / -1;">
+        <h4>★ Agent-Mental ★ <span class="pill star">전략 축</span></h4>
+        <p class="purpose">"좋아하는 일을 오래, 건강하게 할 수 있는 마음을 만든다"</p>
+        <dl class="mini">
+          <dt>하위 모듈</dt><dd>M1~M12 (압박·경쟁·탈락·악플·신체·수면·정체성·외로움·마음챙김·파라소셜·문화 충격·목표)</dd>
+          <dt>B2B</dt><dd>연습생 이탈·번아웃 예방</dd>
+          <dt>B2C</dt><dd>취미 학습자의 K-pop 학습 근본 이유</dd>
+          <dt>HITL</dt><dd>자살·자해 L3 · 섭식 L2 · 학대 L3 · 미성년 부모 동의 Hard Gate</dd>
+          <dt>연계</dt><dd>Physical · Stage · FanEngage · Life · Industry</dd>
+        </dl>
+      </div>
+    </div>
+
+    <h2 id="a-6" class="anchor">6. Agent-Mental 심화</h2>
+
+    <div class="callout wellness">
+      LV NEXUS의 <strong>가장 정교하고 가장 보수적으로 설계된 에이전트</strong>.
+      KMC에는 없는 개념이지만, KMC가 검증한 <strong>"Certification 체계"</strong>를 가장 엄격하게 적용받는다.
+    </div>
+
+    <h3>6-1. 12개 하위 모듈 · 이중 적용</h3>
+    <table>
+      <thead>
+        <tr><th>#</th><th>모듈</th><th>연습생 적용</th><th>취미 학습자 적용</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>M1</td><td>Pressure &amp; Stage Anxiety</td><td>데뷔·평가 압박</td><td>발표 불안</td></tr>
+        <tr><td>M2</td><td>Peer Competition</td><td>연습생 비교 스트레스</td><td>학교·직장 비교</td></tr>
+        <tr><td>M3</td><td>Rejection Recovery</td><td>오디션 탈락</td><td>실패 회복탄력성</td></tr>
+        <tr><td>M4</td><td>Critical Feedback / 악플</td><td>대중 비판 대응</td><td>SNS 피드백</td></tr>
+        <tr><td>M5</td><td>Body Image &amp; Eating</td><td>체중·외모 압박</td><td>신체 이미지</td></tr>
+        <tr><td>M6</td><td>Sleep &amp; Burnout</td><td>살인적 스케줄</td><td>학업·취미 균형</td></tr>
+        <tr><td>M7</td><td>Identity Formation</td><td>아이돌 자아 vs 개인</td><td>청소년기 자기 탐색</td></tr>
+        <tr><td>M8</td><td>Loneliness &amp; Belonging</td><td>기숙사·가족 분리</td><td>소외감·내향성</td></tr>
+        <tr><td>M9</td><td>Mindfulness</td><td>무대 전 루틴</td><td>일상 스트레스</td></tr>
+        <tr><td>M10</td><td>Parasocial Boundary</td><td>팬과의 거리</td><td>건강한 덕질</td></tr>
+        <tr><td>M11</td><td>Family &amp; Culture Shock</td><td>해외 출신 연습생</td><td>다문화 청소년</td></tr>
+        <tr><td>M12</td><td>Goal &amp; Meaning</td><td>장기 커리어 불확실</td><td>왜 K-pop인가</td></tr>
+      </tbody>
+    </table>
+
+    <h3>6-2. 위기 탐지 Hard Gate 플로우</h3>
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart TD
+  U[사용자 발화] --> SC[Signal Classifier]
+  SC -->|정상| R[짧은 응답 + 실전 연습]
+  SC -->|중간| R2[응답 + 전문가 자원 링크]
+  SC -->|위기| HG{Hard Gate Trigger}
+  HG -->|자살·자해| H1[지역 핫라인 + 인간 L3]
+  HG -->|섭식| H2[임상 전문가 L2]
+  HG -->|학대| H3[신고 절차 L3]
+  HG -->|약물| H4[전문기관 L2]
+  R --> LOG[감사 로그 PII 마스킹]
+  R2 --> LOG
+  H1 --> LOG
+  H2 --> LOG
+  H3 --> LOG
+  H4 --> LOG
+  style HG fill:#fdecec,stroke:#c1272d
+      </pre>
+    </div>
+
+    <h2 id="a-7" class="anchor">7. Persona Orchestrator — KMC 커리큘럼 개인화</h2>
+
+    <div class="callout lv">
+      Orchestrator는 사용자의 목표를 받아 <strong>KMC 3트랙 + Wellness</strong>에서 필요한 에이전트를 조합한다.
+      이것이 KMC의 "8주 표준 커리큘럼"을 <strong>개인별 동적 커리큘럼</strong>으로 확장하는 방식이다.
+    </div>
+
+    <h3>7-1. 시나리오 A — 연습생 (KMC Core Program 대응)</h3>
+    <div class="diagram">
+      <pre class="mermaid">
+sequenceDiagram
+  participant U as 연습생 (18세)
+  participant O as Orchestrator
+  participant T1 as T1 Agents (AR·Visual·Stage)
+  participant T2 as T2 Agents (Vocal·Dance)
+  participant T3 as T3 Agents (Industry)
+  participant WL as Wellness (Mental·Physical)
+  participant H as HITL (Certified Coach)
+  U->>O: 목표 - 메인 보컬 데뷔
+  O->>WL: Mental M1 / Physical 모니터링
+  O->>T2: Vocal 벨팅 · Dance 군무
+  O->>T1: Stage 카메라 워크
+  O->>T3: Industry 계약 이해
+  H-->>O: 주간 HITL 검토
+      </pre>
+    </div>
+
+    <h3>7-2. 시나리오 B — 취미 학습자 (KMC 체계 + Wellness 강화)</h3>
+    <div class="diagram">
+      <pre class="mermaid">
+sequenceDiagram
+  participant Mom as 학부모
+  participant U as 학습자 (14세 미국)
+  participant O as Orchestrator
+  participant WL as Wellness
+  participant T2 as T2 (Dance·Vocal)
+  participant T3 as T3 (Language·FanEngage)
+  Mom->>O: 동의 + 계정 생성
+  O->>WL: parent mode 안심 + M7·M10
+  U->>O: 첫 세션
+  O->>WL: Physical 체력 체크
+  O->>T2: 좋아하는 곡 Dance + 건강한 Vocal
+  O->>T3: 한국어 가사 + 건강한 덕질
+  O->>Mom: 주간 리포트
+      </pre>
+    </div>
+
+    <h2 id="a-8" class="anchor">8. 에이전트 도입 우선순위 (KMC 로드맵 기준)</h2>
+    <div class="phases">
+      <div class="phase">
+        <div class="label">Phase 1 · Pre-Program 대응</div>
+        <div class="title">핵심 Craft + Wellness</div>
+        <ul>
+          <li>T2 · Vocal · Dance</li>
+          <li>WL · Physical · Mental MVP</li>
+        </ul>
+      </div>
+      <div class="phase">
+        <div class="label">Phase 2 · Core Program 대응</div>
+        <div class="title">교육 앱 차별화</div>
+        <ul>
+          <li>T1 · Stage</li>
+          <li>WL · Mental 확장</li>
+          <li>T3 · Language · FanEngage</li>
+        </ul>
+      </div>
+      <div class="phase">
+        <div class="label">Phase 3 · Post-Program 대응</div>
+        <div class="title">B2B 심화</div>
+        <ul>
+          <li>T1 · AR</li>
+          <li>T3 · Media · Industry</li>
+          <li>T2 · Rap</li>
+        </ul>
+      </div>
+      <div class="phase">
+        <div class="label">Phase 4 · Co-Growth</div>
+        <div class="title">전문 영역</div>
+        <ul>
+          <li>T2 · Production</li>
+          <li>T1 · Visual 확장</li>
+          <li>WL · Life</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       TAB E: SHARED · ROADMAP · OQ
+  ====================================================================== -->
+  <section id="panel-shared" class="tab-panel">
+
+    <h2>통합 관계도</h2>
+    <div class="diagram">
+      <div class="caption">v5 문서 구조 · KMC Foundation에서 모든 것이 파생</div>
+      <pre class="mermaid">
+flowchart TB
+  A["A. Foundation · KMC BM<br/>(실증된 기반)"] --> B["B. Product<br/>(KMC 3대 가치 · Franchise OS 확장)"]
+  A --> C["C. Workflow<br/>(KMC 미네르바 8주 · 3트랙 → 5 WF)"]
+  B --> D["D. Skill Agents<br/>(KMC 3트랙 + Wellness Track 매핑)"]
+  C --> D
+  D -->|Orchestration| C
+  D -->|Capability| B
+  style A fill:#fce8f0,stroke:#b5195f
+  style B fill:#eff4ff,stroke:#2563eb
+  style C fill:#eff4ff,stroke:#2563eb
+  style D fill:#eff4ff,stroke:#2563eb
+      </pre>
+    </div>
+
+    <h2>통합 로드맵 — KMC 8주 단위 × 4 Phase</h2>
+    <div class="diagram">
+      <div class="caption">KMC 미네르바 8주 모델을 Phase 단위로 이식</div>
+      <pre class="mermaid">
+gantt
+    title LV NEXUS Integrated Rollout (KMC-Based)
+    dateFormat YYYY-MM
+    section Phase 1 · Pre-Program 대응
+    WF-A Asset Capture MVP   :2026-05, 3M
+    Agent-Vocal · Dance MVP   :2026-05, 3M
+    Agent-Physical · Mental MVP :2026-06, 3M
+    section Phase 2 · Core Program 대응
+    WF-B Skill Production :2026-08, 3M
+    WF-C 교육 채널 (SD-02) :2026-09, 4M
+    Wellness Layer 정식 공개 :2026-10, 3M
+    section Phase 3 · Post-Program 대응
+    WF-D Franchise 1호 :2027-01, 4M
+    WF-E · MusicCow 연계 :2027-03, 4M
+    SD-03 B2B 1호 (엔터) :2027-02, 5M
+    section Phase 4 · Co-Growth
+    SD-04 로봇 SDK PoC :2027-05, 6M
+    3권역 파트너 확장 :2027-05, 12M
+    10개국 네트워크 :2027-11, 12M
+      </pre>
+    </div>
+
+    <h2>통합 KPI 대시보드</h2>
+    <table>
+      <thead><tr><th>층위</th><th>KMC 대응 지표</th><th>LV NEXUS 확장 지표</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Safety</td>
+          <td>KMC 인증 유지율</td>
+          <td>Hard Gate 위반 0건 · 위기 에스컬레이션 응답 시간</td>
+        </tr>
+        <tr>
+          <td>Standardization</td>
+          <td>표준 매뉴얼 커버리지</td>
+          <td>하네스 통과율 · 골든셋 스코어</td>
+        </tr>
+        <tr>
+          <td>Replicability</td>
+          <td>첫 파트너 6개월 검증</td>
+          <td>자동 승인율 · 에이전트 재사용률</td>
+        </tr>
+        <tr>
+          <td>Co-Growth</td>
+          <td>파트너 매출 연동 로열티</td>
+          <td>3채널 크로스셀 · Agent API 사용량</td>
+        </tr>
+        <tr>
+          <td>Wellness (LV 신규)</td>
+          <td>—</td>
+          <td>SWB 점수 · 학부모 안심도 · 부상 보고 0건</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Open Questions · KMC 기반 통합</h2>
+    <div class="grid">
+      <div class="card">
+        <h4>1 · KMC × LV NEXUS 구조적 결합 형태</h4>
+        <p>공식 파트너십? 자회사? 지분 교환? → BM 통합의 법적 구조 결정 필요</p>
+      </div>
+      <div class="card">
+        <h4>2 · KMC 박인주 대표 마스터 IP의 스킬 자산화</h4>
+        <p>KMC의 35년 노하우 자체를 LV NEXUS Skill Asset Store의 <strong>"Seed Asset"</strong>으로 수용 가능?</p>
+      </div>
+      <div class="card">
+        <h4>3 · 공통 Certification 체계</h4>
+        <p>KMC Certified Producer + LV NEXUS Certified Skill Asset를 <strong>단일 거버넌스</strong>로 운영?</p>
+      </div>
+      <div class="card">
+        <h4>4 · Franchise OS 2.0 첫 파트너</h4>
+        <p>KMC 기존 파트너 후보에서 LV NEXUS 파일럿 공동 진행?</p>
+      </div>
+      <div class="card">
+        <h4>5 · Wellness Layer 독립 상품화</h4>
+        <p>KMC는 연습생 대상. Wellness를 B2C Kids/Teen 독립 브랜드로 분리?</p>
+      </div>
+      <div class="card">
+        <h4>6 · Agent API 과금 정책</h4>
+        <p>KMC 라이선스 로열티(3~5%)에 포함? 별도 API 사용량 과금?</p>
+      </div>
+      <div class="card">
+        <h4>7 · MusicCow 연계 자격</h4>
+        <p>LV NEXUS 제작물도 KMC 수료생과 동일 자격으로 MusicCow 연계?</p>
+      </div>
+      <div class="card">
+        <h4>8 · Chief Wellness Officer 신설</h4>
+        <p>KMC 거버넌스와 별도? 공동? 임상 자문위 3인 (韓·美·동남아)</p>
+      </div>
+      <div class="card">
+        <h4>9 · 3권역 진입 순서</h4>
+        <p>KMC 우선순위(동남아 → 중동 → 중화권)를 LV NEXUS도 따르되, 미국 B2C만 별도 트랙?</p>
+      </div>
+      <div class="card">
+        <h4>10 · 로봇 채널의 KMC 연계</h4>
+        <p>KMC 본 BM에는 없는 영역. 별도 자회사? LV NEXUS 전담?</p>
+      </div>
+    </div>
+
+    <h2>공통 원칙 요약</h2>
+    <div class="two-col">
+      <div>
+        <h3>Product 원칙 · P-01 ~ P-05</h3>
+        <ul>
+          <li><strong>P-01</strong> · AI Proposes, Human Decides</li>
+          <li><strong>P-02</strong> · Non-Destructive Integration</li>
+          <li><strong>P-03</strong> · Fail Gracefully</li>
+          <li><strong>P-04</strong> · Explainability by Default</li>
+          <li><strong>P-05</strong> · Measure Before and After</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Workflow 원칙 · W-01 ~ W-06</h3>
+        <ul>
+          <li><strong>W-01</strong> · AI Proposes, Human Decides</li>
+          <li><strong>W-02</strong> · Incrementally Replace, Never Disrupt</li>
+          <li><strong>W-03</strong> · Every Automation Has an Owner</li>
+          <li><strong>W-04</strong> · Transparency Over Magic</li>
+          <li><strong>W-05</strong> · Reversible by Default</li>
+          <li><strong>W-06</strong> · Model-Agnostic by Design</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>KMC 3대 가치 × LV NEXUS 실행 원칙 요약</h2>
+    <table>
+      <thead><tr><th>KMC 가치</th><th>LV NEXUS 실행</th><th>기술 구현</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><span class="pill kmc">Standardization</span></td>
+          <td>멀티모달 스킬 벡터 · 온톨로지</td>
+          <td>하네스 4레이어 · 프롬프트 레지스트리</td>
+        </tr>
+        <tr>
+          <td><span class="pill kmc">Certification</span></td>
+          <td>Certified Skill Asset + Certified Coach</td>
+          <td>Consent Registry · 이중 감수 · 골든셋</td>
+        </tr>
+        <tr>
+          <td><span class="pill kmc">Exportation</span></td>
+          <td>3채널 (교육 · 엔터 · 로봇)</td>
+          <td>Channel Adapter · OEM SDK · LMS 연동</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <footer>
+    LV NEXUS Planning · v5.0 · 2026-04-24 ·
+    KMC-Based Architecture (Product + Workflow + Skill Agents) ·
+    Foundation: KMC BM · Extension: AI-Native × Multi-Channel × Wellness
+  </footer>
+</div>
+
+<script>
+  function switchTab(key) {
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + key).classList.add('active');
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel-' + key).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  if (window.mermaid) {
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'base',
+      themeVariables: {
+        background: '#ffffff',
+        primaryColor: '#ffffff',
+        primaryTextColor: '#1a1a1a',
+        primaryBorderColor: '#5a5a5a',
+        lineColor: '#5a5a5a',
+        secondaryColor: '#f7f7f8',
+        tertiaryColor: '#ffffff',
+        fontFamily: '-apple-system, BlinkMacSystemFont, Segoe UI, Pretendard, Apple SD Gothic Neo, Noto Sans KR, Roboto, sans-serif'
+      },
+      flowchart: { curve: 'basis', padding: 10, htmlLabels: true },
+      sequence: { actorMargin: 50, boxMargin: 10, messageMargin: 30 },
+      gantt: {
+        titleTopMargin: 20,
+        barHeight: 18,
+        fontSize: 11
+      }
+    });
+  }
+</script>
+</body>
+</html>
